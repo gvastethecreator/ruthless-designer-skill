@@ -109,7 +109,9 @@ function inspectTarget(requestedPath, source, sourceManifest) {
       };
     }
     const immediateTarget = path.resolve(path.dirname(absolute), fs.readlinkSync(absolute));
-    if (!samePath(immediateTarget, source.realPath)) {
+    // A Windows junction can store the requested 8.3 path even though realpath expands it.
+    const directWindowsPath = process.platform === "win32" && samePath(immediateTarget, source.requestedPath);
+    if (!samePath(immediateTarget, source.realPath) && !directWindowsPath) {
       return {
         ...targetResult(
           absolute,

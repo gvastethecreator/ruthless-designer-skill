@@ -88,13 +88,17 @@ for (const resolvedTarget of resolvedTargets) {
   }
 }
 
-const reportRoot = resolveReportRoot(resolvedTargets);
+// Git expands Windows short names such as RUNNER~1. Use the same spelling for the scan.
+const scanTargets = process.platform === "win32"
+  ? resolvedTargets.map((target) => fs.realpathSync.native(target))
+  : resolvedTargets;
+const reportRoot = resolveReportRoot(scanTargets);
 const allowlist = loadFindingSet(options.allowlist);
 const baseline = loadFindingSet(options.baseline);
 const changedFiles = options.changedOnly ? new Set(gitChangedFiles(reportRoot)) : null;
 const files = [];
 
-for (const target of resolvedTargets) {
+for (const target of scanTargets) {
   collectFiles(target, files, changedFiles, true);
 }
 
