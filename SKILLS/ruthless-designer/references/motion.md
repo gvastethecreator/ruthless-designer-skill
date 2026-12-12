@@ -58,7 +58,7 @@ Choose easing from the observed interaction. Avoid delayed feedback or excessive
 Animate parts needed to explain the event — no fixed layer count.
 
 - one first beat; dependencies in causal order; shared origins and directions;
-- overlap enough to avoid queue of unrelated waits; bounded stagger;
+- overlap related steps. For a product list, check last start and finish at realistic length. Limit decorative delays to the first visible group (try ≤200 ms total delay) and skip them on repeated or keyboard actions.
 - secondary parts: less amplitude or emphasis; stable state before user must act.
 
 Nested motion creates authored physicality when parts share a mechanism:
