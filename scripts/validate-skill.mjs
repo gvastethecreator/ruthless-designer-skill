@@ -42,15 +42,32 @@ if (!fs.existsSync(skillPath)) {
     }
   }
 
-  const directSkillLinks = new Set();
-  for (const link of markdownLinks(text)) {
+  if (!/^name: ruthless-designer\r?$/m.test(text)) errors.push("Expected ruthless-designer");
+  if (match && !/^description: ".*repair.*reinvent.*review.*"\r?$/im.test(match[1])) {
+    errors.push("Description must cover repair, reinvention and review.");
+  }
+  for (const [mode, rule] of [
+    ["Repair", /keep the original as the base/i],
+    ["Reinvent", /only this product can do/i],
+    ["Review", /change nothing/i],
+  ]) {
+    const sections = text.split(/^## /m).slice(1).filter((section) => section.split(/\r?\n/)[0] === mode);
+    if (sections.length !== 1 || !rule.test(sections[0])) errors.push(`Missing or invalid ${mode} contract`);
+  }
+  if (/[$`]improve-ui\b/.test(text)) errors.push("Retired skill invocation");
+  if (markdownLinks(text).length) errors.push("The guide must work without local dependencies.");
+  const indexPath = path.join(skillDir, "toolkit.md");
+  if (!fs.existsSync(indexPath)) errors.push("Missing toolkit.md");
+  const index = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, "utf8") : "";
+  const toolkitLinks = new Set();
+  for (const link of markdownLinks(index)) {
     if (!link.endsWith(".md")) continue;
-    directSkillLinks.add(normalizeRelative(link));
+    toolkitLinks.add(normalizeRelative(link));
   }
   for (const file of fs.readdirSync(skillDir)) {
-    if (!file.endsWith(".md") || file === "SKILL.md") continue;
-    if (!directSkillLinks.has(file)) {
-      errors.push(`Top-level reference file is not linked from SKILL.md: ${file}`);
+    if (!file.endsWith(".md") || file === "SKILL.md" || file === "toolkit.md") continue;
+    if (!toolkitLinks.has(file)) {
+      errors.push(`Top-level reference file is not linked from toolkit.md: ${file}`);
     }
   }
 
@@ -64,13 +81,17 @@ if (!fs.existsSync(skillPath)) {
       }
       if (!entry.name.endsWith(".md")) continue;
       const relative = `references/${entry.name}`;
-      if (!directSkillLinks.has(relative)) errors.push(`Reference is not linked directly from SKILL.md: ${relative}`);
+      if (!toolkitLinks.has(relative))
+        errors.push(`Reference is not linked directly from toolkit.md: ${relative}`);
     }
   }
 }
 
 if (fs.existsSync(skillDir)) {
   checkMarkdownLinks(skillDir, errors);
+  const packageDir = path.basename(path.dirname(skillDir)) === "SKILLS" ? path.dirname(skillDir) : skillDir;
+  const entries = markdownFiles(packageDir).filter((file) => path.basename(file).toLowerCase() === "skill.md");
+  if (entries.length !== 1 || entries[0] !== skillPath) errors.push("Expected exactly one skill entry point.");
   const markdown = markdownFiles(skillDir);
   for (const file of markdown) {
     if (path.resolve(file) === path.resolve(skillPath)) continue;

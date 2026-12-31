@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": false,
   "packageManager": "pnpm@11.21.0",
-  "description": "A ruthless Codex skill for distinctive interface creation, broad redesign, aggressive critique, and evidence-backed visual QA.",
+  "description": "Repair, reinvent or review a web interface with Ruthless Designer.",
   "license": "MIT",
   "type": "module",
   "scripts": {

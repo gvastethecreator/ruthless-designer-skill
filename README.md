@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-> A Codex skill with teeth: distinctive interface creation, broad redesign, aggressive evidence-backed critique, and visual proof that refuses to certify vibes.
+> Repair an existing web interface, reinvent it or review it without editing.
 
 <p align="center">
   <a href="https://github.com/gvastethecreator/ruthless-designer-skill/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/ruthless-designer-skill.svg?workflow=ci&branch=master&variant=secondary&size=xs" /></a>
@@ -17,39 +17,15 @@
 
 [Project site](https://gvastethecreator.github.io/ruthless-designer-skill/) · [Install](#install) · [Runtime harness](#runtime-evidence-harness) · [Contributing](CONTRIBUTING.md)
 
-Ruthless Designer is hostile to mediocre artifacts and loyal to the user. It kills generic defaults, finds the structural cause behind weak hierarchy, builds the better interface when implementation is requested, and refuses to call unobserved work excellent.
-
-Its aggression has a contract: attack the interface, never its author. Every major blow must earn itself through evidence, user damage, structural cause, an exact fix, and a better design move.
-
 ## Use It For
 
-- Greenfield product screens, dashboards, editors, tools, landing pages, portfolios, and interactive prototypes.
-- Broad redesigns that change hierarchy, composition, or the visual system.
-- Reference-led UI creation from screenshots, URLs, videos, brand assets, or existing products.
-- Decision-heavy dashboards, tables, charts, uncertainty, and dense information design.
-- Deep screenshot/code autopsies, aggressive design critique, and visual QA.
-- Critique/fix/proof loops where the rendered artifact—not the first patch—decides when work stops.
+The request selects the mode.
 
-Do not use it for isolated component fixes, small visual bugs, accessibility/performance-only repairs, or code-only review without a broad design mandate. A surgical task does not need a designer kicking down every wall in the building.
+- **Repair** keeps the original direction. Fix one cause, then check the journey back, including focus and any changed choice.
+- **Reinvent** builds the page around a product-specific action. Use it for a new interface or a new direction.
+- **Review** leaves source untouched. Reproduce a mismatch, explain its cost and give a check that would prove the correction.
 
-## What It Does Differently
-
-- Runs one state machine: `CLASSIFY -> READ -> CHOOSE -> BUILD -> PROVE -> CONTINUE | RESET | STOP`.
-- Loads only the reference route needed for the current surface.
-- Rejects the obvious category default and the fashionable second reflex.
-- Requires one useful, product-specific signature move instead of decorative novelty.
-- Calibrates expression, density, motion, familiarity, confidence, and emotional tone from the audience and task instead of equating product with beige restraint.
-- Makes product state, real content, verified assets, and responsive pressure part of the design.
-- Hardens production claims against stale writes, cross-tab conflicts, hydration drift, lost focus, hostile viewports, failed media, and missing browser capabilities.
-- Keeps critique brutal without letting jokes replace evidence.
-- Preserves mechanisms that already work and limits the first cuts to the root causes that actually exist.
-- Separates `observed`, `captured`, `compared`, `passed`, and `blocked` evidence.
-- Judges production integrity, task effectiveness, and distinctiveness independently.
-- Treats static detector output as a lead, never a visual verdict.
-- Models motion as feedback, state, spatial continuity, attention, or ambient behavior with interruption, repeated-use, reduced-mode, and cleanup proof.
-- Makes alignment anchors, relationship-based spacing, repeated-series parity, safe areas, and scroll ownership measurable finish gates.
-- Rejects cheap generation through product causality, real content, component ecology, and non-website surface contracts rather than a fashion blacklist.
-- Produces synchronized ingestion-first Markdown and standalone HTML design dossiers with lossless evidence, exact annotation zooms, normalized geometry, exact fixes, preservation decisions, and proof limits.
+The [guide](SKILLS/ruthless-designer/SKILL.md) works on its own. Reports default to plain text. The [optional toolkit](SKILLS/ruthless-designer/toolkit.md) documents the repository's extra checks and report formats.
 
 ## Install
 
@@ -64,7 +40,7 @@ Portable copy install on macOS/Linux:
 ```bash
 target="${CODEX_HOME:-$HOME/.codex}/skills/ruthless-designer"
 mkdir -p "$target"
-cp -R ./SKILLS/ruthless-designer/. "$target/"
+cp ./SKILLS/ruthless-designer/SKILL.md "$target/"
 ```
 
 Portable copy install on PowerShell:
@@ -73,7 +49,7 @@ Portable copy install on PowerShell:
 $skillsRoot = if ($env:CODEX_HOME) { Join-Path $env:CODEX_HOME "skills" } else { Join-Path $env:USERPROFILE ".codex\skills" }
 $target = Join-Path $skillsRoot "ruthless-designer"
 New-Item -ItemType Directory -Force $target | Out-Null
-Copy-Item -Recurse -Force .\SKILLS\ruthless-designer\* $target
+Copy-Item -Force .\SKILLS\ruthless-designer\SKILL.md $target
 ```
 
 Those copy commands are for consumers without the canonical checkout. `SKILLS/ruthless-designer` is the only editable skill directory. Workspace copies should be junctions or symbolic links to it; never edit or synchronize a second physical copy.
@@ -81,7 +57,7 @@ Those copy commands are for consumers without the canonical checkout. `SKILLS/ru
 ## Usage
 
 ```text
-Use $ruthless-designer to create and implement a scheduling dashboard whose current conflicts dominate the interface.
+Use $ruthless-designer to make it easier to change a vote and return to the summary. Keep the design.
 ```
 
 ```text
@@ -89,12 +65,8 @@ Use $ruthless-designer to reimagine this editor. Keep routes and shortcuts, but 
 ```
 
 ```text
-Use $ruthless-designer to roast this screenshot and implementation. Give me the real design crime, source cause, up to five cuts without filler, what must not break, and the better redesign.
+Use $ruthless-designer to review the checkout. Can I change my shipping address without losing the order? Leave the code alone.
 ```
-
-The skill answers in the user's language. It does not use praise sandwiches, corporate filler, or generic advice such as "improve hierarchy" without naming what must dominate and what must die. Its language gate preserves product voice, names sources, cuts generated-writing patterns, and makes the smallest effective edit across UI copy, briefs, critiques, reports, and handoffs.
-
-Use `improve-ui` when the existing interface direction should stay intact and the task is a source-backed, verified implementation improvement. Use `ruthless-designer` when the task needs a new direction, a broad redesign, or a deep visual autopsy that can justify replacing the current structure.
 
 ## Validate The Package
 
@@ -219,7 +191,7 @@ The installer validates every destination before mutating any of them, rejects n
 
 ## Project Structure
 
-- [`SKILL.md`](./SKILLS/ruthless-designer/SKILL.md): compact trigger, voice, state machine, and route selector.
+- [`SKILL.md`](./SKILLS/ruthless-designer/SKILL.md): standalone repair, reinvention and review guide.
 - [`references/`](./SKILLS/ruthless-designer/references): creation, direction, product, production hardening, brand, data/information, visual craft, language/authorship, critique, motion implementation, proof, tooling, and contrasting examples.
 - [`scripts/`](./SKILLS/ruthless-designer/scripts): dependency-free static detector and runtime evidence harness.
 - [`tests/`](./tests): positive, negative, adversarial, validator, doctor, and installer regression tests.

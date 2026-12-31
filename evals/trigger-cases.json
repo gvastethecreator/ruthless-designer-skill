@@ -100,8 +100,8 @@
     "prompt": "Rewrite these five error messages in clearer English. No layout changes."
   },
   {
-    "id": "no-trigger-tiny-component-fix",
-    "expected": "do-not-trigger",
+    "id": "trigger-repair-tiny-component-fix",
+    "expected": "trigger",
     "prompt": "The tooltip is clipped by overflow hidden. Fix only that visible bug."
   },
   {
@@ -115,18 +115,18 @@
     "prompt": "Implement a new account settings page from the supplied Figma using only the existing components and tokens. Match it exactly; do not invent or redesign anything."
   },
   {
-    "id": "no-trigger-ruthless-single-component-qa",
-    "expected": "do-not-trigger",
+    "id": "trigger-repair-ruthless-single-component-qa",
+    "expected": "trigger",
     "prompt": "Be ruthless: compare this one button with the reference screenshot and fix its 2px icon misalignment. Keep every other visual unchanged."
   },
   {
-    "id": "no-trigger-isolated-production-fix",
-    "expected": "do-not-trigger",
+    "id": "trigger-repair-isolated-production-fix",
+    "expected": "trigger",
     "prompt": "Fix only the existing drawer's safe-area padding and focus return bug. Preserve its design and every unrelated behavior."
   },
   {
-    "id": "no-trigger-improve-ui-existing-direction",
-    "expected": "do-not-trigger",
+    "id": "trigger-repair-existing-direction",
+    "expected": "trigger",
     "prompt": "Improve this existing web dashboard's settings flow with source-backed fixes and runtime proof. Preserve its visual direction, routes, and design system; do not invent a new redesign."
   }
 ]

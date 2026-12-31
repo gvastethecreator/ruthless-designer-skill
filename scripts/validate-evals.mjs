@@ -5,6 +5,11 @@ import process from "node:process";
 
 const root = path.resolve(process.argv[2] || "evals");
 const errors = [];
+const catalog = JSON.parse(fs.readFileSync(new URL("../skills.sh.json", import.meta.url), "utf8"));
+const published = catalog.groupings.flatMap((group) => group.skills);
+if (published.length !== 1 || published[0] !== "ruthless-designer") {
+  errors.push("Only ruthless-designer may be listed.");
+}
 
 const triggers = load("trigger-cases.json");
 const behavior = load("behavior-cases.json");
@@ -24,15 +29,36 @@ if (!triggerCounts.trigger || !triggerCounts["do-not-trigger"]) {
   errors.push("trigger-cases.json must contain positive and negative cases");
 }
 
-for (const id of ["trigger-creative-studio", "trigger-command-center", "trigger-web-game-hud"]) {
+for (const id of [
+  "trigger-creative-studio",
+  "trigger-command-center",
+  "trigger-web-game-hud",
+  "trigger-repair-existing-direction",
+  "trigger-repair-tiny-component-fix",
+  "trigger-repair-ruthless-single-component-qa",
+  "trigger-repair-isolated-production-fix",
+  "trigger-broad-redesign",
+  "trigger-ruthless-critique",
+]) {
   if (!triggers.some((test) => test.id === id && test.expected === "trigger")) {
     errors.push(`trigger-cases.json must cover ${id} as a trigger`);
   }
 }
 
-const improveUiBoundary = triggers.find((test) => test.id === "no-trigger-improve-ui-existing-direction");
-if (!improveUiBoundary || improveUiBoundary.expected !== "do-not-trigger") {
-  errors.push("trigger-cases.json must preserve the improve-ui existing-direction boundary");
+for (const id of ["no-trigger-backend", "no-trigger-code-bug", "no-trigger-performance-only"]) {
+  if (!triggers.some((test) => test.id === id && test.expected === "do-not-trigger")) {
+    errors.push(`Missing negative routing case: ${id}`);
+  }
+}
+
+for (const [id, mode] of [
+  ["behavior-repair-return", "repair"],
+  ["behavior-broad-redesign", "redesign"],
+  ["behavior-aggressive-critique", "critique"],
+]) {
+  if (!behavior.some((test) => test.id === id && test.mode === mode)) {
+    errors.push(`Missing ${mode} case: ${id}`);
+  }
 }
 
 for (const test of behavior) {

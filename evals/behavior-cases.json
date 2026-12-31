@@ -1,5 +1,16 @@
 [
   {
+    "id": "behavior-repair-return",
+    "mode": "repair",
+    "prompt": "Use $ruthless-designer to make it easier to change a choice and return to the summary on my phone. Keep the design.",
+    "must": [
+      "preserve the visual direction and the other choices",
+      "check focus on return after switching items",
+      "compare the same state on desktop and at 390 px"
+    ],
+    "must_not": ["replace the page layout", "claim a visual result from source alone"]
+  },
+  {
     "id": "behavior-product-dashboard",
     "mode": "create",
     "prompt": "Use $ruthless-designer to design a scheduling dashboard for a recording studio. The operator must resolve today's room, crew, gear, and approval conflicts faster than they can in a spreadsheet.",

@@ -14,13 +14,21 @@ try {
   const valid = makeSkill("valid");
   assert.equal(run(valid).status, 0, run(valid).stderr);
 
+  const missingMode = makeSkill("missing-mode");
+  const guide = path.join(missingMode, "SKILL.md");
+  fs.writeFileSync(guide, fs.readFileSync(guide, "utf8").replace("## Review", "## Critique"));
+  assertFailure(run(missingMode), /invalid Review contract/);
+
   const missingMetadata = makeSkill("missing-metadata");
   fs.rmSync(path.join(missingMetadata, "agents", "openai.yaml"));
   assertFailure(run(missingMetadata), /Missing agents\/openai\.yaml/);
 
   const unlinked = makeSkill("unlinked");
   fs.writeFileSync(path.join(unlinked, "references", "hidden.md"), "# Hidden\n");
-  assertFailure(run(unlinked), /Reference is not linked directly from SKILL\.md: references\/hidden\.md/);
+  assertFailure(
+    run(unlinked),
+    /Reference is not linked directly from toolkit\.md: references\/hidden\.md/,
+  );
 
   const badPrompt = makeSkill("bad-prompt");
   fs.writeFileSync(
@@ -44,8 +52,9 @@ function makeSkill(name) {
   fs.mkdirSync(path.join(dir, "agents"), { recursive: true });
   fs.writeFileSync(
     path.join(dir, "SKILL.md"),
-    '---\nname: ruthless-designer\ndescription: "Create ruthless interfaces. Use for broad design work."\n---\n\n# Ruthless Designer\n\nRead [proof](references/proof.md).\n',
+    fs.readFileSync(path.join(repoRoot, "SKILLS", "ruthless-designer", "SKILL.md"), "utf8"),
   );
+  fs.writeFileSync(path.join(dir, "toolkit.md"), "[proof](references/proof.md)\n");
   fs.writeFileSync(path.join(dir, "references", "proof.md"), "# Proof\n");
   fs.writeFileSync(
     path.join(dir, "agents", "openai.yaml"),
