@@ -5,6 +5,11 @@ import process from "node:process";
 
 const root = path.resolve(process.argv[2] || "evals");
 const errors = [];
+const catalog = JSON.parse(fs.readFileSync(new URL("../skills.sh.json", import.meta.url), "utf8"));
+const published = catalog.groupings.flatMap((group) => group.skills);
+if (published.length !== 1 || published[0] !== "ruthless-designer") {
+  errors.push("Only ruthless-designer may be listed.");
+}
 
 const triggers = load("trigger-cases.json");
 const behavior = load("behavior-cases.json");
@@ -24,20 +29,42 @@ if (!triggerCounts.trigger || !triggerCounts["do-not-trigger"]) {
   errors.push("trigger-cases.json must contain positive and negative cases");
 }
 
-for (const id of ["trigger-creative-studio", "trigger-command-center", "trigger-web-game-hud"]) {
+for (const id of [
+  "trigger-ruthless-critique",
+  "trigger-visual-verdict",
+  "trigger-looks-finished",
+  "trigger-single-image",
+]) {
   if (!triggers.some((test) => test.id === id && test.expected === "trigger")) {
     errors.push(`trigger-cases.json must cover ${id} as a trigger`);
   }
 }
 
-const improveUiBoundary = triggers.find((test) => test.id === "no-trigger-improve-ui-existing-direction");
-if (!improveUiBoundary || improveUiBoundary.expected !== "do-not-trigger") {
-  errors.push("trigger-cases.json must preserve the improve-ui existing-direction boundary");
+for (const id of [
+  "no-trigger-backend",
+  "no-trigger-code-bug",
+  "no-trigger-performance-only",
+  "no-trigger-broad-redesign",
+  "no-trigger-repair-existing-direction",
+  "no-trigger-repair-ruthless-single-component-qa",
+]) {
+  if (!triggers.some((test) => test.id === id && test.expected === "do-not-trigger")) {
+    errors.push(`Missing negative routing case: ${id}`);
+  }
+}
+
+for (const id of [
+  "behavior-aggressive-critique",
+  "behavior-excellent-design",
+  "behavior-push-back",
+  "behavior-source-only",
+]) {
+  if (!behavior.some((test) => test.id === id)) errors.push(`Missing critique case: ${id}`);
 }
 
 for (const test of behavior) {
   requireString(test, "id", "behavior");
-  requireString(test, "mode", test.id || "behavior");
+  if (test.mode !== "critique") errors.push(`${test.id || "behavior"}: mode must be critique`);
   requireString(test, "prompt", test.id || "behavior");
   requireStringArray(test, "must");
   requireStringArray(test, "must_not");
@@ -46,21 +73,14 @@ for (const test of behavior) {
   }
 }
 
-for (const id of [
-  "behavior-context-creative-studio",
-  "behavior-context-command-center",
-  "behavior-context-web-game-hud",
-  "behavior-context-hybrid-boundaries",
-]) {
-  if (!behavior.some((test) => test.id === id)) errors.push(`behavior-cases.json must cover ${id}`);
-}
-
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exit(1);
 }
 
-console.log(`Evaluation specs are valid: ${triggers.length} trigger cases, ${behavior.length} behavior cases`);
+console.log(
+  `Evaluation specs are valid: ${triggers.length} trigger cases, ${behavior.length} behavior cases`,
+);
 
 function load(file) {
   const absolute = path.join(root, file);
@@ -82,11 +102,16 @@ function load(file) {
 }
 
 function requireString(value, key, label) {
-  if (typeof value?.[key] !== "string" || !value[key].trim()) errors.push(`${label}: ${key} must be a non-empty string`);
+  if (typeof value?.[key] !== "string" || !value[key].trim())
+    errors.push(`${label}: ${key} must be a non-empty string`);
 }
 
 function requireStringArray(value, key) {
-  if (!Array.isArray(value?.[key]) || !value[key].length || value[key].some((item) => typeof item !== "string" || !item.trim())) {
+  if (
+    !Array.isArray(value?.[key]) ||
+    !value[key].length ||
+    value[key].some((item) => typeof item !== "string" || !item.trim())
+  ) {
     errors.push(`${value?.id || "behavior"}: ${key} must be a non-empty string array`);
   }
 }

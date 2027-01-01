@@ -15,17 +15,17 @@ Manifest is source of truth. Generate both views in one command; never hand-edit
 
 Bundled generator:
 
-~~~powershell
+```powershell
 node SKILLS/ruthless-designer/scripts/generate-design-report.mjs --manifest output/ruthless-designer/<slug>/report-manifest.json --out output/ruthless-designer/<slug>/report.html --strict-assets
-~~~
+```
 
 Derives the Markdown output path from the HTML path; both views come from the same normalized manifest. Use `--markdown-out <path.md>` when the caller needs another path.
 
 Harness emits `report.md`, `report-assets/`, `report.html` beside `review.json` and compact `README.md`:
 
-~~~powershell
+```powershell
 node SKILLS/ruthless-designer/scripts/run-interface-review.mjs --path <frontend-path> --url <local-url> --out output/ruthless-designer/<slug> --detail-capture
-~~~
+```
 
 Strict assets for final dossier. Draft mode may show an explicit evidence placeholder and warning when a capture is missing or corrupt. Never let a broken image icon masquerade as evidence.
 
@@ -43,7 +43,7 @@ Visual layout may stay forensic dossier; information order changes by mode. Do n
 
 Version 1:
 
-~~~json
+```json
 {
   "version": 1,
   "language": "es-AR",
@@ -61,9 +61,7 @@ Version 1:
     "primaryArtifact": "incident queue",
     "proofTarget": "triage at desktop and narrow viewport"
   },
-  "summary": [
-    "The redesign turns a card wall into a decision surface."
-  ],
+  "summary": ["The redesign turns a card wall into a decision surface."],
   "screenshots": [],
   "findings": [],
   "directions": [],
@@ -77,7 +75,7 @@ Version 1:
     "target": "local route"
   }
 }
-~~~
+```
 
 Text fields accept plain text, line breaks, not trusted HTML. Generator escapes titles, findings, labels, metadata, all other user-controlled content.
 
@@ -89,7 +87,7 @@ blocker, P1, P2, P3, or info. Severity is dominant evidenced risk, not effort.
 
 ### Screenshots
 
-~~~json
+```json
 {
   "id": "before-default",
   "src": "screenshots/before-default.png",
@@ -118,7 +116,7 @@ blocker, P1, P2, P3, or info. Severity is dominant evidenced risk, not effort.
     }
   ]
 }
-~~~
+```
 
 Coordinates are percentages from the screenshot's top-left. Point: x, y. Box: width and height. Values 0–100; boxes stay inside the screenshot.
 
@@ -140,7 +138,7 @@ One marker, one literal subject. Split broad claims across focused crops or mult
 
 ### Findings
 
-~~~json
+```json
 {
   "id": "flat-priority",
   "severity": "P1",
@@ -152,13 +150,13 @@ One marker, one literal subject. Split broad claims across focused crops or mult
   "roast": "The command center is organized like a sticker collection.",
   "screenshotId": "before-default"
 }
-~~~
+```
 
 Major finding: evidence, damage, cause, exact solution. Roast optional; must be earned. screenshotId must reference a supplied screenshot.
 
 ### Directions
 
-~~~json
+```json
 {
   "name": "Incident spine",
   "status": "selected",
@@ -166,33 +164,33 @@ Major finding: evidence, damage, cause, exact solution. Roast optional; must be 
   "signature": "Evidence is stitched directly into each escalation.",
   "why": "It matches the operator task and survives live updates."
 }
-~~~
+```
 
 Status: selected, rejected, explored. Directions must be incompatible at information architecture, composition, interaction. Palette-only variations are not directions.
 
 ### Actions
 
-~~~json
+```json
 {
   "priority": "01",
   "title": "Rebuild the first viewport around incident priority",
   "detail": "Replace the equal panel matrix with an incident spine and one telemetry rail.",
   "proof": "A representative task checks whether an operator can identify the incident, owner, severity, and next action."
 }
-~~~
+```
 
 Order moves by user damage. Do not pad to fixed number.
 
 ### Proof ledger
 
-~~~json
+```json
 {
   "label": "Recovery state",
   "status": "blocked",
   "detail": "No recovery fixture was supplied.",
   "artifact": "actions-recovery.json"
 }
-~~~
+```
 
 passed, failed, blocked, n/a, unknown. Artifact may name a capture, command, route, state, source line, test. Do not mark captured as passed unless inspected or compared.
 

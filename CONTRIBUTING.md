@@ -11,4 +11,3 @@ Ruthless Designer is an evidence-backed Agent Skills package and UI review harne
 5. Keep public documentation, fixtures, and reports in American English unless a localization test explicitly requires another language.
 
 Do not weaken a finding expectation, evidence gate, or security redaction only to make the suite pass.
-

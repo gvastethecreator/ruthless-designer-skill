@@ -29,7 +29,10 @@ try {
   assert.equal(drift.status, 0, drift.stderr);
   const driftPayload = JSON.parse(drift.stdout);
   assert.equal(driftPayload.targets[0].status, "copy");
-  assert.match(driftPayload.targets[0].differences.join("\n"), /content-diff: references\/proof\.md/);
+  assert.match(
+    driftPayload.targets[0].differences.join("\n"),
+    /content-diff: references\/proof\.md/,
+  );
 
   const linkedTarget = path.join(temp, "linked", "ruthless-designer");
   linkDirectory(source, linkedTarget);
@@ -39,10 +42,17 @@ try {
   assert.equal(linkedPayload.healthy, true);
   assert.equal(linkedPayload.targets[0].healthy, true);
   assert.equal(linkedPayload.targets[0].status, "linked");
-  assert.equal(normalize(linkedPayload.targets[0].realPath), normalize(fs.realpathSync.native(source)));
+  assert.equal(
+    normalize(linkedPayload.targets[0].realPath),
+    normalize(fs.realpathSync.native(source)),
+  );
 
   const sourceParentAlias = path.join(temp, "source-parent-alias");
-  fs.symlinkSync(path.dirname(source), sourceParentAlias, process.platform === "win32" ? "junction" : "dir");
+  fs.symlinkSync(
+    path.dirname(source),
+    sourceParentAlias,
+    process.platform === "win32" ? "junction" : "dir",
+  );
   const indirectTarget = path.join(sourceParentAlias, "ruthless-designer");
   const indirect = run(["--source", source, "--target", indirectTarget, "--check", "--json"]);
   assert.equal(indirect.status, 1, indirect.stderr);
@@ -99,7 +109,10 @@ try {
   assert.equal(defaults.status, 0, defaults.stderr);
   const defaultsPayload = JSON.parse(defaults.stdout);
   assert.equal(defaultsPayload.targets.length, 3);
-  assert.equal(defaultsPayload.targets.every((candidate) => candidate.status === "linked"), true);
+  assert.equal(
+    defaultsPayload.targets.every((candidate) => candidate.status === "linked"),
+    true,
+  );
 
   console.log("doctor tests passed");
 } finally {
@@ -108,7 +121,10 @@ try {
 
 function createSkill(root, proof) {
   fs.mkdirSync(path.join(root, "references"), { recursive: true });
-  fs.writeFileSync(path.join(root, "SKILL.md"), "---\nname: ruthless-designer\ndescription: test\n---\n");
+  fs.writeFileSync(
+    path.join(root, "SKILL.md"),
+    "---\nname: ruthless-designer\ndescription: test\n---\n",
+  );
   fs.writeFileSync(path.join(root, "references", "proof.md"), proof);
   return root;
 }

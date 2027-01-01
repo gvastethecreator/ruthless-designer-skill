@@ -1,4 +1,4 @@
 interface:
   display_name: "Ruthless Designer"
-  short_description: "Brutal, distinctive, evidence-backed UI design"
-  default_prompt: "Use $ruthless-designer to create or brutally redesign this interface and prove the result."
+  short_description: "Fierce critique of a design, however good it looks"
+  default_prompt: "Use $ruthless-designer to criticise this design. Change nothing."

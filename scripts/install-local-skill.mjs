@@ -66,9 +66,11 @@ function validateSource(requestedPath) {
   }
   const entry = lstatOrNull(absolute);
   if (!entry) fail(`Source skill does not exist: ${absolute}`);
-  if (entry.isSymbolicLink()) fail(`Source must be the real canonical directory, not a link: ${absolute}`);
+  if (entry.isSymbolicLink())
+    fail(`Source must be the real canonical directory, not a link: ${absolute}`);
   if (!entry.isDirectory()) fail(`Source must be a directory: ${absolute}`);
-  if (!fs.existsSync(path.join(absolute, "SKILL.md"))) fail(`Source skill is missing SKILL.md: ${absolute}`);
+  if (!fs.existsSync(path.join(absolute, "SKILL.md")))
+    fail(`Source skill is missing SKILL.md: ${absolute}`);
   return { requestedPath: absolute, realPath: fs.realpathSync.native(absolute) };
 }
 
@@ -92,7 +94,9 @@ function validateTargetSet(targets, source) {
         isInside(resolved[left], resolved[right]) ||
         isInside(resolved[right], resolved[left])
       ) {
-        fail(`Targets cannot be nested inside each other: ${requested[left]} ; ${requested[right]}`);
+        fail(
+          `Targets cannot be nested inside each other: ${requested[left]} ; ${requested[right]}`,
+        );
       }
     }
   }
@@ -131,7 +135,9 @@ function planTarget(requestedPath, source) {
     const immediateTarget = path.resolve(path.dirname(absolute), fs.readlinkSync(absolute));
     if (!samePath(immediateTarget, source.realPath)) {
       if (!options.replace) {
-        fail(`Target reaches canonical through another path; pass --replace to make it direct: ${absolute} -> ${immediateTarget}`);
+        fail(
+          `Target reaches canonical through another path; pass --replace to make it direct: ${absolute} -> ${immediateTarget}`,
+        );
       }
       return {
         requestedPath: absolute,
@@ -152,7 +158,9 @@ function planTarget(requestedPath, source) {
 
   if (entry.isSymbolicLink()) {
     if (!options.replace) {
-      fail(`Target points somewhere else; pass --replace to repoint it: ${absolute}${realPath ? ` -> ${realPath}` : " (broken link)"}`);
+      fail(
+        `Target points somewhere else; pass --replace to repoint it: ${absolute}${realPath ? ` -> ${realPath}` : " (broken link)"}`,
+      );
     }
     return {
       requestedPath: absolute,
@@ -197,8 +205,10 @@ function validateResolvedRelationship(prospectivePath, source) {
   // Equality is allowed here only for an already-correct alias. planTarget verifies
   // that equality by resolving the existing entry before accepting it as a no-op.
   if (samePath(prospectivePath, source.realPath)) return;
-  if (isInside(prospectivePath, source.realPath)) fail("Resolved target cannot be nested inside the source skill");
-  if (isInside(source.realPath, prospectivePath)) fail("Resolved source cannot be nested inside the target skill");
+  if (isInside(prospectivePath, source.realPath))
+    fail("Resolved target cannot be nested inside the source skill");
+  if (isInside(source.realPath, prospectivePath))
+    fail("Resolved source cannot be nested inside the target skill");
 }
 
 function validateWrongDestination(realPath, source) {
@@ -218,7 +228,8 @@ function applyPlan(plan, source) {
 
   let backup = null;
   if (plan.action === "create") {
-    if (lstatOrNull(plan.requestedPath)) fail(`Target appeared after validation; refusing to replace it: ${plan.requestedPath}`);
+    if (lstatOrNull(plan.requestedPath))
+      fail(`Target appeared after validation; refusing to replace it: ${plan.requestedPath}`);
   } else {
     backup = moveValidatedTargetToBackup(plan);
   }
@@ -227,12 +238,18 @@ function applyPlan(plan, source) {
   try {
     fs.mkdirSync(path.dirname(plan.requestedPath), { recursive: true });
     injectLinkCreationFailureForTests();
-    fs.symlinkSync(source.realPath, plan.requestedPath, process.platform === "win32" ? "junction" : "dir");
+    fs.symlinkSync(
+      source.realPath,
+      plan.requestedPath,
+      process.platform === "win32" ? "junction" : "dir",
+    );
     const installedEntry = fs.lstatSync(plan.requestedPath);
     createdSnapshot = snapshotEntry(installedEntry, realpathOrNull(plan.requestedPath));
     const installedRealPath = fs.realpathSync.native(plan.requestedPath);
     if (!samePath(installedRealPath, source.realPath)) {
-      throw new Error(`Created link does not resolve to canonical source: ${plan.requestedPath} -> ${installedRealPath}`);
+      throw new Error(
+        `Created link does not resolve to canonical source: ${plan.requestedPath} -> ${installedRealPath}`,
+      );
     }
   } catch (error) {
     let rollback;
@@ -361,7 +378,8 @@ function injectLinkCreationFailureForTests() {
 function injectTargetMutationAfterPlanForTests(plans) {
   if (!testFaultEnabled("RUTHLESS_DESIGNER_TEST_MUTATE_TARGET_AFTER_PLAN")) return;
   const plan = plans.find((candidate) => candidate.action === "replace-directory");
-  if (!plan) throw new Error("Test target mutation requested without a real directory replacement plan");
+  if (!plan)
+    throw new Error("Test target mutation requested without a real directory replacement plan");
   fs.writeFileSync(path.join(plan.requestedPath, "SKILL.md"), "mutated\n");
 }
 
@@ -371,7 +389,10 @@ function injectBackupMutationBeforeCleanupForTests(backup) {
   if (entry.isSymbolicLink() || !entry.isDirectory()) {
     throw new Error("Test backup mutation requires a real directory backup");
   }
-  fs.writeFileSync(path.join(backup.path, ".ruthless-designer-test-before-cleanup"), "changed before cleanup\n");
+  fs.writeFileSync(
+    path.join(backup.path, ".ruthless-designer-test-before-cleanup"),
+    "changed before cleanup\n",
+  );
 }
 
 function testFaultEnabled(name) {
@@ -401,7 +422,9 @@ function snapshotEntry(entry, realPath) {
     device: entry.dev,
     inode: entry.ino,
     treeFingerprint:
-      entry.isDirectory() && !entry.isSymbolicLink() && realPath ? fingerprintDirectory(realPath) : null,
+      entry.isDirectory() && !entry.isSymbolicLink() && realPath
+        ? fingerprintDirectory(realPath)
+        : null,
   };
 }
 
@@ -502,7 +525,8 @@ function linkDescription(article) {
 
 function renderPlan(source, plans) {
   console.log(`Source: ${source.requestedPath}`);
-  if (!samePath(source.requestedPath, source.realPath)) console.log(`Source resolves to: ${source.realPath}`);
+  if (!samePath(source.requestedPath, source.realPath))
+    console.log(`Source resolves to: ${source.realPath}`);
   console.log(`Mode: ${options.write ? "write" : "dry-run"}`);
   for (const plan of plans) {
     console.log(`Target: ${plan.requestedPath}`);
@@ -530,7 +554,12 @@ function realpathOrNull(value) {
 
 function isInside(child, parent) {
   const relative = path.relative(normalizedAbsolute(parent), normalizedAbsolute(child));
-  return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+  return (
+    relative !== "" &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
 }
 
 function samePath(left, right) {
@@ -548,13 +577,17 @@ function normalize(value) {
 function fail(message, showUsage = false) {
   console.error(message);
   if (showUsage) {
-    console.error("Usage: node scripts/install-local-skill.mjs [--source path] [--target path] [--write] [--replace]");
+    console.error(
+      "Usage: node scripts/install-local-skill.mjs [--source path] [--target path] [--write] [--replace]",
+    );
   }
   process.exit(2);
 }
 
 function usage(exitCode) {
   const stream = exitCode === 0 ? process.stdout : process.stderr;
-  stream.write("Usage: node scripts/install-local-skill.mjs [--source path] [--target path] [--write] [--replace]\n");
+  stream.write(
+    "Usage: node scripts/install-local-skill.mjs [--source path] [--target path] [--write] [--replace]\n",
+  );
   process.exit(exitCode);
 }

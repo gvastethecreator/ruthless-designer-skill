@@ -17,7 +17,7 @@ If class is unclear, remove animation until its job is clear; do not use ambient
 For nontrivial work, keep the relevant motion map in existing working notes. Create a separate
 `motion-plan.json` only when the user or project contract requires it:
 
-~~~text
+```text
 event:
 trigger:
 class + purpose:
@@ -31,7 +31,7 @@ interrupt / reverse / retarget:
 reduced-motion alternative:
 performance risk:
 proof:
-~~~
+```
 
 Several elements can share one causal event; record as a sequence, not independent decoration.
 
@@ -186,12 +186,12 @@ Select applicable proof for the changed behavior:
 
 Record:
 
-~~~text
+```text
 Before: exact rendered behavior or source.
 Damage: frequency, delay, disorientation, jank, or accessibility cost.
 After: concrete replacement or deletion.
 Proof: route + viewport + state + slowed capture, runtime metric, source, or blocker.
-~~~
+```
 
 Block approval for demonstrated material failures, such as primary content hidden behind startup, missing reduced behavior on significant movement, broken gesture capture, queued transitions, or state that drifts from the rendered transition.
 

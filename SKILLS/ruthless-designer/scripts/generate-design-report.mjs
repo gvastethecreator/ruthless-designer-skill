@@ -33,7 +33,8 @@ const LABELS_EN = {
   evidenceKicker: "Observed states",
   evidenceTitle: "Evidence wall",
   unavailable: "Evidence unavailable",
-  noAnnotations: "No annotation geometry supplied. Inspect at readable scale before claiming comparison.",
+  noAnnotations:
+    "No annotation geometry supplied. Inspect at readable scale before claiming comparison.",
   annotationZoom: "Evidence zoom",
   annotations: "Annotations",
   claim: "Claim",
@@ -129,7 +130,8 @@ const LABELS_ES = {
   evidenceKicker: "Estados observados",
   evidenceTitle: "Muro de evidencia",
   unavailable: "Evidencia no disponible",
-  noAnnotations: "No se suministró geometría de anotación. Inspeccionar a escala legible antes de afirmar una comparación.",
+  noAnnotations:
+    "No se suministró geometría de anotación. Inspeccionar a escala legible antes de afirmar una comparación.",
   annotationZoom: "Zoom de evidencia",
   annotations: "Anotaciones",
   claim: "Afirmación",
@@ -213,14 +215,17 @@ export function generateDesignReport({
 } = {}) {
   if (!manifestPath) throw new Error("Missing manifestPath");
   const absoluteManifest = path.resolve(manifestPath);
-  if (!fs.existsSync(absoluteManifest)) throw new Error("Manifest does not exist: " + absoluteManifest);
+  if (!fs.existsSync(absoluteManifest))
+    throw new Error("Manifest does not exist: " + absoluteManifest);
   let input;
   try {
     input = JSON.parse(fs.readFileSync(absoluteManifest, "utf8"));
   } catch (error) {
     throw new Error("Manifest is not valid JSON: " + error.message);
   }
-  const absoluteOut = path.resolve(outPath || path.join(path.dirname(absoluteManifest), "design-report.html"));
+  const absoluteOut = path.resolve(
+    outPath || path.join(path.dirname(absoluteManifest), "design-report.html"),
+  );
   return writeDesignReport({
     manifest: input,
     outPath: absoluteOut,
@@ -242,8 +247,10 @@ export function writeDesignReport({
   if (!outPath) throw new Error("Missing outPath");
   const absoluteOut = path.resolve(outPath);
   const absoluteMarkdownOut = path.resolve(markdownOutPath || companionMarkdownPath(absoluteOut));
-  if (path.extname(absoluteMarkdownOut).toLowerCase() !== ".md") throw new Error("Markdown output must use a .md extension");
-  if (absoluteMarkdownOut === absoluteOut) throw new Error("Markdown output path must differ from the HTML output path");
+  if (path.extname(absoluteMarkdownOut).toLowerCase() !== ".md")
+    throw new Error("Markdown output must use a .md extension");
+  if (absoluteMarkdownOut === absoluteOut)
+    throw new Error("Markdown output path must differ from the HTML output path");
   const normalized = normalizeManifest(manifest);
   const warnings = [];
   const screenshots = normalized.screenshots.map((item) =>
@@ -288,7 +295,8 @@ function prepareMarkdownAssets(screenshots, markdownOutPath) {
   const assetsDir = path.join(path.dirname(markdownOutPath), "report-assets");
   const files = [];
   const prepared = screenshots.map((item) => {
-    if (!item.available || !item.sourceBytes || !item.sourceMime) return { ...item, markdownSrc: "" };
+    if (!item.available || !item.sourceBytes || !item.sourceMime)
+      return { ...item, markdownSrc: "" };
     const extension = extensionForMime(item.sourceMime);
     const filename = item.id + extension;
     files.push({ path: path.join(assetsDir, filename), bytes: item.sourceBytes });
@@ -312,7 +320,9 @@ export function designReportManifestFromReview(review, { baseDir = process.cwd()
     .filter((result) => result?.screenshot)
     .map((result, index) => ({
       id: "runtime-" + (index + 1),
-      src: path.isAbsolute(result.screenshot) ? result.screenshot : path.resolve(baseDir, result.screenshot),
+      src: path.isAbsolute(result.screenshot)
+        ? result.screenshot
+        : path.resolve(baseDir, result.screenshot),
       alt:
         "Runtime capture for " +
         textOr(result.state, "default") +
@@ -320,22 +330,36 @@ export function designReportManifestFromReview(review, { baseDir = process.cwd()
         textOr(result.viewport?.width, "?") +
         " by " +
         textOr(result.viewport?.height, "?"),
-      label: textOr(result.state, "default") + " · " + textOr(result.viewport?.width, "?") + "×" + textOr(result.viewport?.height, "?"),
+      label:
+        textOr(result.state, "default") +
+        " · " +
+        textOr(result.viewport?.width, "?") +
+        "×" +
+        textOr(result.viewport?.height, "?"),
       stage: "before",
       state: textOr(result.state, "default"),
       viewport: textOr(result.viewport?.width, "?") + "×" + textOr(result.viewport?.height, "?"),
       annotations: [],
     }));
-  const findings = (Array.isArray(review.findings) ? review.findings : []).slice(0, 40).map((finding, index) => ({
-    id: textOr(finding.id, "finding-" + (index + 1)),
-    severity: normalizeReviewSeverity(finding.severity),
-    title: textOr(finding.id, "Finding " + (index + 1)),
-    evidence: [textOr(finding.message, "No message"), sourceLocation(finding)].filter(Boolean).join(" · "),
-    damage: "The collected evidence indicates a production or finish risk. Human judgment is still required to establish user impact.",
-    cause: textOr(finding.snippet, "The automated evidence pack did not establish a source cause."),
-    solution: "Confirm this lead in the rendered context, repair the shared source or state contract, then recapture the same route, state, and viewport.",
-    screenshotId: screenshots[index % Math.max(screenshots.length, 1)]?.id,
-  }));
+  const findings = (Array.isArray(review.findings) ? review.findings : [])
+    .slice(0, 40)
+    .map((finding, index) => ({
+      id: textOr(finding.id, "finding-" + (index + 1)),
+      severity: normalizeReviewSeverity(finding.severity),
+      title: textOr(finding.id, "Finding " + (index + 1)),
+      evidence: [textOr(finding.message, "No message"), sourceLocation(finding)]
+        .filter(Boolean)
+        .join(" · "),
+      damage:
+        "The collected evidence indicates a production or finish risk. Human judgment is still required to establish user impact.",
+      cause: textOr(
+        finding.snippet,
+        "The automated evidence pack did not establish a source cause.",
+      ),
+      solution:
+        "Confirm this lead in the rendered context, repair the shared source or state contract, then recapture the same route, state, and viewport.",
+      screenshotId: screenshots[index % Math.max(screenshots.length, 1)]?.id,
+    }));
   const context = review.ledger?.context || {};
   const claims = review.assessment?.claims || {};
   const assessment = textOr(review.assessment?.result, "blocked");
@@ -390,7 +414,10 @@ export function designReportManifestFromReview(review, { baseDir = process.cwd()
     ],
     metadata: {
       generated: textOr(review.reviewedAt, new Date().toISOString()),
-      target: textOr(review.target?.url || review.target?.pathInput || review.target?.path, "not recorded"),
+      target: textOr(
+        review.target?.url || review.target?.pathInput || review.target?.path,
+        "not recorded",
+      ),
     },
   };
 }
@@ -416,7 +443,12 @@ export function renderDesignReport(report, warnings = []) {
   };
 
   addSection("brief", copy.briefNav, renderBrief(report, copy));
-  addSection("evidence", copy.evidenceNav, renderEvidence(report.screenshots, copy), "evidence-section");
+  addSection(
+    "evidence",
+    copy.evidenceNav,
+    renderEvidence(report.screenshots, copy),
+    "evidence-section",
+  );
   addSection("findings", copy.findingsNav, renderFindings(report.findings, copy));
   addSection("directions", copy.directionsNav, renderDirections(report.directions, copy));
   addSection("moves", copy.movesNav, renderActions(report.actions, copy));
@@ -425,7 +457,10 @@ export function renderDesignReport(report, warnings = []) {
   addSection("risks", copy.risksNav, renderRisks(report.risks, report.limitations, warnings, copy));
 
   const metadata = Object.entries(report.metadata)
-    .map(([key, value]) => '<span><b>' + escapeHtml(localizedKey(key, copy)) + "</b> " + escapeHtml(value) + "</span>")
+    .map(
+      ([key, value]) =>
+        "<span><b>" + escapeHtml(localizedKey(key, copy)) + "</b> " + escapeHtml(value) + "</span>",
+    )
     .join("");
   const html = [
     "<!doctype html>",
@@ -440,20 +475,59 @@ export function renderDesignReport(report, warnings = []) {
     '<body class="mode-' + escapeAttr(report.mode) + '">',
     '<a class="skip-link" href="#brief">' + escapeHtml(copy.skip) + "</a>",
     '<header class="report-header">',
-    '<div class="masthead"><span class="mark">RD</span><span>' + escapeHtml(report.eyebrow) + "</span></div>",
+    '<div class="masthead"><span class="mark">RD</span><span>' +
+      escapeHtml(report.eyebrow) +
+      "</span></div>",
     '<div class="header-grid">',
-    '<div><p class="mode-label">' + escapeHtml(copy["mode" + report.mode[0].toUpperCase() + report.mode.slice(1)]) + '</p><h1>' + escapeHtml(report.title) + "</h1></div>",
-    '<div class="verdict ' + severityClass(report.verdict.severity) + '"><span>' + escapeHtml(copy.verdict) + "</span><strong>" + escapeHtml(report.verdict.label) + "</strong><p>" + richText(report.verdict.summary) + "</p></div>",
+    '<div><p class="mode-label">' +
+      escapeHtml(copy["mode" + report.mode[0].toUpperCase() + report.mode.slice(1)]) +
+      "</p><h1>" +
+      escapeHtml(report.title) +
+      "</h1></div>",
+    '<div class="verdict ' +
+      severityClass(report.verdict.severity) +
+      '"><span>' +
+      escapeHtml(copy.verdict) +
+      "</span><strong>" +
+      escapeHtml(report.verdict.label) +
+      "</strong><p>" +
+      richText(report.verdict.summary) +
+      "</p></div>",
     "</div>",
     metadata ? '<div class="metadata">' + metadata + "</div>" : "",
     "</header>",
     '<div class="report-shell">',
-    '<aside class="report-nav" aria-label="' + escapeAttr(copy.caseIndex) + '"><div class="nav-sticky"><p>' + escapeHtml(copy.caseIndex) + "</p><ol>" +
-      nav.map((item, index) => '<li><a href="#' + escapeAttr(item.id) + '"><span>' + String(index + 1).padStart(2, "0") + "</span>" + escapeHtml(item.label) + "</a></li>").join("") +
-      '</ol><div class="nav-note">' + richText(copy.navNote) + "</div></div></aside>",
+    '<aside class="report-nav" aria-label="' +
+      escapeAttr(copy.caseIndex) +
+      '"><div class="nav-sticky"><p>' +
+      escapeHtml(copy.caseIndex) +
+      "</p><ol>" +
+      nav
+        .map(
+          (item, index) =>
+            '<li><a href="#' +
+            escapeAttr(item.id) +
+            '"><span>' +
+            String(index + 1).padStart(2, "0") +
+            "</span>" +
+            escapeHtml(item.label) +
+            "</a></li>",
+        )
+        .join("") +
+      '</ol><div class="nav-note">' +
+      richText(copy.navNote) +
+      "</div></div></aside>",
     '<main class="report-main">' + sections.join("") + "</main>",
     "</div>",
-    "<footer><span>" + escapeHtml(copy.footerTitle) + "</span><span>" + escapeHtml(report.screenshots.every((item) => item.embedded || !item.available) ? copy.footerStandalone : copy.footerLinked) + "</span></footer>",
+    "<footer><span>" +
+      escapeHtml(copy.footerTitle) +
+      "</span><span>" +
+      escapeHtml(
+        report.screenshots.every((item) => item.embedded || !item.available)
+          ? copy.footerStandalone
+          : copy.footerLinked,
+      ) +
+      "</span></footer>",
     "</body>",
     "</html>",
   ].join("\n");
@@ -467,10 +541,17 @@ export function renderDesignReportMarkdown(report, warnings = []) {
     "",
     "## " + markdownInline(copy.verdict),
     "",
-    "> **[" + markdownInline(report.verdict.severity) + "] " + markdownInline(report.verdict.label) + "**",
+    "> **[" +
+      markdownInline(report.verdict.severity) +
+      "] " +
+      markdownInline(report.verdict.label) +
+      "**",
     "> " + markdownInline(report.verdict.summary),
     "",
-    "- **" + markdownInline(copy.mode) + ":** " + markdownInline(copy["mode" + report.mode[0].toUpperCase() + report.mode.slice(1)]),
+    "- **" +
+      markdownInline(copy.mode) +
+      ":** " +
+      markdownInline(copy["mode" + report.mode[0].toUpperCase() + report.mode.slice(1)]),
     "- **" + markdownInline(copy.language) + ":** " + markdownInline(report.language),
     "",
     "## " + markdownInline(copy.summaryTitle),
@@ -489,11 +570,17 @@ export function renderDesignReportMarkdown(report, warnings = []) {
       lines.push(
         "### E" + String(screenshotIndex + 1).padStart(2, "0") + " — " + markdownInline(item.label),
         "",
-        "- **" + markdownInline(copy.stage) + ":** " + markdownInline(localizedScreenshotStage(item.stage, copy)),
+        "- **" +
+          markdownInline(copy.stage) +
+          ":** " +
+          markdownInline(localizedScreenshotStage(item.stage, copy)),
       );
-      if (item.state) lines.push("- **" + markdownInline(copy.state) + ":** " + markdownInline(item.state));
-      if (item.viewport) lines.push("- **" + markdownInline(copy.viewport) + ":** " + markdownInline(item.viewport));
-      if (item.caption) lines.push("- **" + markdownInline(copy.caption) + ":** " + markdownInline(item.caption));
+      if (item.state)
+        lines.push("- **" + markdownInline(copy.state) + ":** " + markdownInline(item.state));
+      if (item.viewport)
+        lines.push("- **" + markdownInline(copy.viewport) + ":** " + markdownInline(item.viewport));
+      if (item.caption)
+        lines.push("- **" + markdownInline(copy.caption) + ":** " + markdownInline(item.caption));
       if (item.markdownSrc) {
         lines.push(
           "- **" + markdownInline(copy.asset) + ":** `" + item.markdownSrc + "`",
@@ -512,9 +599,18 @@ export function renderDesignReportMarkdown(report, warnings = []) {
       } else {
         item.annotations.forEach((annotation, annotationIndex) => {
           lines.push(
-            String(annotationIndex + 1) + ". **" + markdownInline(annotation.subject) + "** (`" + annotation.tone + "`)",
+            String(annotationIndex + 1) +
+              ". **" +
+              markdownInline(annotation.subject) +
+              "** (`" +
+              annotation.tone +
+              "`)",
             "   - **" + markdownInline(copy.claim) + ":** " + markdownInline(annotation.label),
-            "   - **" + markdownInline(copy.geometry) + ":** `" + annotationGeometry(annotation) + "`",
+            "   - **" +
+              markdownInline(copy.geometry) +
+              ":** `" +
+              annotationGeometry(annotation) +
+              "`",
           );
         });
       }
@@ -528,17 +624,33 @@ export function renderDesignReportMarkdown(report, warnings = []) {
   } else {
     report.findings.forEach((item, index) => {
       lines.push(
-        "### F" + String(index + 1).padStart(2, "0") + " · " + markdownInline(item.severity) + " — " + markdownInline(item.title),
+        "### F" +
+          String(index + 1).padStart(2, "0") +
+          " · " +
+          markdownInline(item.severity) +
+          " — " +
+          markdownInline(item.title),
         "",
         "- **" + markdownInline(copy.evidence) + ":** " + markdownInline(item.evidence),
         "- **" + markdownInline(copy.userDamage) + ":** " + markdownInline(item.damage),
         "- **" + markdownInline(copy.structuralCause) + ":** " + markdownInline(item.cause),
         "- **" + markdownInline(copy.exactMove) + ":** " + markdownInline(item.solution),
       );
-      if (item.roast) lines.push("- **" + markdownInline(copy.earnedRoast) + ":** " + markdownInline(item.roast));
+      if (item.roast)
+        lines.push("- **" + markdownInline(copy.earnedRoast) + ":** " + markdownInline(item.roast));
       if (item.screenshotId) {
-        const evidenceIndex = report.screenshots.findIndex((screenshot) => screenshot.id === item.screenshotId);
-        lines.push("- **" + markdownInline(copy.linkedEvidence) + ":** E" + String(evidenceIndex + 1).padStart(2, "0") + " (`" + item.screenshotId + "`)");
+        const evidenceIndex = report.screenshots.findIndex(
+          (screenshot) => screenshot.id === item.screenshotId,
+        );
+        lines.push(
+          "- **" +
+            markdownInline(copy.linkedEvidence) +
+            ":** E" +
+            String(evidenceIndex + 1).padStart(2, "0") +
+            " (`" +
+            item.screenshotId +
+            "`)",
+        );
       }
       lines.push("");
     });
@@ -550,11 +662,19 @@ export function renderDesignReportMarkdown(report, warnings = []) {
   } else {
     report.directions.forEach((item, index) => {
       lines.push(
-        "### D" + String(index + 1).padStart(2, "0") + " · " + markdownInline(localizedDirectionStatus(item.status, copy)) + " — " + markdownInline(item.name),
+        "### D" +
+          String(index + 1).padStart(2, "0") +
+          " · " +
+          markdownInline(localizedDirectionStatus(item.status, copy)) +
+          " — " +
+          markdownInline(item.name),
         "",
         "- **" + markdownInline(copy.thesis) + ":** " + markdownInline(item.thesis),
       );
-      if (item.signature) lines.push("- **" + markdownInline(copy.signature) + ":** " + markdownInline(item.signature));
+      if (item.signature)
+        lines.push(
+          "- **" + markdownInline(copy.signature) + ":** " + markdownInline(item.signature),
+        );
       lines.push("- **" + markdownInline(copy.decision) + ":** " + markdownInline(item.why), "");
     });
   }
@@ -569,7 +689,8 @@ export function renderDesignReportMarkdown(report, warnings = []) {
         "",
         markdownInline(item.detail),
       );
-      if (item.proof) lines.push("", "- **" + markdownInline(copy.proof) + ":** " + markdownInline(item.proof));
+      if (item.proof)
+        lines.push("", "- **" + markdownInline(copy.proof) + ":** " + markdownInline(item.proof));
       lines.push("");
     });
   }
@@ -583,10 +704,18 @@ export function renderDesignReportMarkdown(report, warnings = []) {
   } else {
     report.proof.forEach((item, index) => {
       lines.push(
-        String(index + 1) + ". **" + markdownInline(item.label) + "** — `" + markdownInline(localizedProofStatus(item.status, copy)) + "`",
+        String(index + 1) +
+          ". **" +
+          markdownInline(item.label) +
+          "** — `" +
+          markdownInline(localizedProofStatus(item.status, copy)) +
+          "`",
         "   - " + markdownInline(item.detail),
       );
-      if (item.artifact) lines.push("   - **" + markdownInline(copy.artifact) + ":** " + markdownInline(item.artifact));
+      if (item.artifact)
+        lines.push(
+          "   - **" + markdownInline(copy.artifact) + ":** " + markdownInline(item.artifact),
+        );
     });
   }
 
@@ -598,7 +727,12 @@ export function renderDesignReportMarkdown(report, warnings = []) {
   appendMarkdownList(lines, warnings, copy.noneRecorded);
   lines.push("", "## " + markdownInline(copy.metadataTitle), "");
   appendMarkdownRecord(lines, report.metadata, copy);
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+  return (
+    lines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trimEnd() + "\n"
+  );
 }
 
 function appendMarkdownList(lines, items, fallback) {
@@ -622,7 +756,9 @@ function appendMarkdownRecord(lines, record, copy) {
 
 function annotationGeometry(annotation) {
   const point = "x=" + annotation.x + "%, y=" + annotation.y + "%";
-  return annotation.width === null ? point + ", point" : point + ", width=" + annotation.width + "%, height=" + annotation.height + "%";
+  return annotation.width === null
+    ? point + ", point"
+    : point + ", width=" + annotation.width + "%, height=" + annotation.height + "%";
 }
 
 function markdownInline(value) {
@@ -637,7 +773,8 @@ function markdownInline(value) {
 }
 
 function normalizeManifest(input) {
-  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Manifest root must be an object");
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    throw new Error("Manifest root must be an object");
   const mode = requiredEnum(input.mode, "mode", MODES);
   const title = requiredText(input.title, "title", 240);
   const language = normalizeLanguage(input.language);
@@ -678,7 +815,8 @@ function normalizeVerdict(value) {
 
 function normalizeLanguage(value) {
   const language = optionalText(value, "en", 35);
-  if (!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language)) throw new Error("language must be a BCP 47-style tag");
+  if (!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language))
+    throw new Error("language must be a BCP 47-style tag");
   return language;
 }
 
@@ -715,11 +853,15 @@ function normalizeAnnotations(value, screenshotIndex, stage) {
     const y = percent(item.y, "annotation.y");
     const width = item.width === undefined ? null : percent(item.width, "annotation.width");
     const height = item.height === undefined ? null : percent(item.height, "annotation.height");
-    if ((width === null) !== (height === null)) throw new Error("Annotation width and height must be provided together");
-    if (width !== null && (x + width > 100 || y + height > 100)) throw new Error("Annotation box exceeds screenshot bounds");
+    if ((width === null) !== (height === null))
+      throw new Error("Annotation width and height must be provided together");
+    if (width !== null && (x + width > 100 || y + height > 100))
+      throw new Error("Annotation box exceeds screenshot bounds");
     const tone = optionalEnum(item.tone, "annotation.tone", ANNOTATION_TONES, "error");
     if ((stage === "before" || stage === "reference") && tone === "proposal") {
-      throw new Error("Proposal annotations are not allowed on before or reference screenshots; put the proposal on a proposal/after screenshot or in directions/actions");
+      throw new Error(
+        "Proposal annotations are not allowed on before or reference screenshots; put the proposal on a proposal/after screenshot or in directions/actions",
+      );
     }
     return {
       x,
@@ -737,7 +879,8 @@ function normalizeFindings(value, screenshotIds) {
   return optionalArray(value, "findings").map((item, index) => {
     objectAt(item, "findings[" + index + "]");
     const screenshotId = optionalText(item.screenshotId, "", 100);
-    if (screenshotId && !screenshotIds.has(screenshotId)) throw new Error("Unknown screenshotId: " + screenshotId);
+    if (screenshotId && !screenshotIds.has(screenshotId))
+      throw new Error("Unknown screenshotId: " + screenshotId);
     return {
       id: optionalText(item.id, "finding-" + (index + 1), 100),
       severity: optionalEnum(item.severity, "finding.severity", SEVERITIES, "P2"),
@@ -794,14 +937,17 @@ function normalizeRecord(value, field) {
   objectAt(value, field);
   const output = {};
   for (const [key, item] of Object.entries(value)) {
-    if (!/^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(key)) throw new Error("Invalid " + field + " key: " + key);
+    if (!/^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(key))
+      throw new Error("Invalid " + field + " key: " + key);
     output[key] = requiredText(item, field + "." + key, MAX_TEXT);
   }
   return output;
 }
 
 function normalizeTextList(value, field) {
-  return optionalArray(value, field).map((item, index) => requiredText(item, field + "[" + index + "]", MAX_TEXT));
+  return optionalArray(value, field).map((item, index) =>
+    requiredText(item, field + "[" + index + "]", MAX_TEXT),
+  );
 }
 
 function optionalArray(value, field) {
@@ -812,11 +958,13 @@ function optionalArray(value, field) {
 }
 
 function objectAt(value, field) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(field + " must be an object");
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error(field + " must be an object");
 }
 
 function requiredText(value, field, max = MAX_TEXT) {
-  if ((typeof value !== "string" && typeof value !== "number") || !String(value).trim()) throw new Error(field + " must be non-empty text");
+  if ((typeof value !== "string" && typeof value !== "number") || !String(value).trim())
+    throw new Error(field + " must be non-empty text");
   const text = String(value).trim();
   if (text.length > max) throw new Error(field + " exceeds " + max + " characters");
   return text;
@@ -840,21 +988,29 @@ function optionalEnum(value, field, values, fallback) {
 
 function percent(value, field) {
   const number = Number(value);
-  if (!Number.isFinite(number) || number < 0 || number > 100) throw new Error(field + " must be a number from 0 to 100");
+  if (!Number.isFinite(number) || number < 0 || number > 100)
+    throw new Error(field + " must be a number from 0 to 100");
   return number;
 }
 
 function resolveScreenshot(item, context) {
   const source = item.src;
   const sourceLabel = safeAssetLabel(source);
-  const dataMatch = source.match(/^data:(image\/(?:png|jpeg|gif|webp|avif));base64,([A-Za-z0-9+/=\s]+)$/i);
+  const dataMatch = source.match(
+    /^data:(image\/(?:png|jpeg|gif|webp|avif));base64,([A-Za-z0-9+/=\s]+)$/i,
+  );
   if (dataMatch) {
     const bytes = Buffer.from(dataMatch[2].replace(/\s/g, ""), "base64");
     const detected = sniffImageMime(bytes);
     if (!detected || detected !== dataMatch[1].toLowerCase()) {
-      return unavailableScreenshot(item, "Embedded screenshot data is corrupt or its MIME type is incorrect", context);
+      return unavailableScreenshot(
+        item,
+        "Embedded screenshot data is corrupt or its MIME type is incorrect",
+        context,
+      );
     }
-    if (bytes.length > MAX_IMAGE_BYTES) return unavailableScreenshot(item, "Embedded screenshot exceeds the 25 MB limit", context);
+    if (bytes.length > MAX_IMAGE_BYTES)
+      return unavailableScreenshot(item, "Embedded screenshot exceeds the 25 MB limit", context);
     return resolvedScreenshot(item, {
       renderedSrc: source,
       embedded: true,
@@ -869,11 +1025,22 @@ function resolveScreenshot(item, context) {
     return unavailableScreenshot(item, note, context);
   }
   const absolute = path.isAbsolute(source) ? source : path.resolve(context.baseDir, source);
-  if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) return unavailableScreenshot(item, "Screenshot asset is missing: " + sourceLabel, context);
+  if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile())
+    return unavailableScreenshot(item, "Screenshot asset is missing: " + sourceLabel, context);
   const bytes = fs.readFileSync(absolute);
-  if (bytes.length > MAX_IMAGE_BYTES) return unavailableScreenshot(item, "Screenshot exceeds the 25 MB limit: " + sourceLabel, context);
+  if (bytes.length > MAX_IMAGE_BYTES)
+    return unavailableScreenshot(
+      item,
+      "Screenshot exceeds the 25 MB limit: " + sourceLabel,
+      context,
+    );
   const mime = sniffImageMime(bytes);
-  if (!mime) return unavailableScreenshot(item, "Screenshot asset is corrupt or unsupported: " + sourceLabel, context);
+  if (!mime)
+    return unavailableScreenshot(
+      item,
+      "Screenshot asset is corrupt or unsupported: " + sourceLabel,
+      context,
+    );
   if (context.embedImages) {
     return resolvedScreenshot(item, {
       renderedSrc: "data:" + mime + ";base64," + bytes.toString("base64"),
@@ -939,12 +1106,23 @@ function unavailableScreenshot(item, message, context) {
 }
 
 function sniffImageMime(bytes) {
-  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (
+    bytes.length >= 8 &&
+    bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  )
+    return "image/png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "image/jpeg";
   const six = bytes.subarray(0, 6).toString("ascii");
   if (six === "GIF87a" || six === "GIF89a") return "image/gif";
-  if (bytes.length >= 12 && bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP") return "image/webp";
-  if (bytes.length >= 12 && bytes.subarray(4, 12).toString("ascii").startsWith("ftypavi")) return "image/avif";
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
+    bytes.subarray(8, 12).toString("ascii") === "WEBP"
+  )
+    return "image/webp";
+  if (bytes.length >= 12 && bytes.subarray(4, 12).toString("ascii").startsWith("ftypavi"))
+    return "image/avif";
   return null;
 }
 
@@ -964,7 +1142,9 @@ function readImageDimensions(bytes, mime) {
 }
 
 function readJpegDimensions(bytes) {
-  const startOfFrame = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  const startOfFrame = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  ]);
   let offset = 2;
   while (offset + 8 < bytes.length) {
     if (bytes[offset] !== 0xff) {
@@ -990,7 +1170,11 @@ function readWebpDimensions(bytes) {
   if (chunk === "VP8X" && bytes.length >= 30) {
     return validImageDimensions(bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1);
   }
-  if (chunk === "VP8 " && bytes.length >= 30 && bytes.subarray(23, 26).equals(Buffer.from([0x9d, 0x01, 0x2a]))) {
+  if (
+    chunk === "VP8 " &&
+    bytes.length >= 30 &&
+    bytes.subarray(23, 26).equals(Buffer.from([0x9d, 0x01, 0x2a]))
+  ) {
     return validImageDimensions(bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff);
   }
   if (chunk === "VP8L" && bytes.length >= 25 && bytes[20] === 0x2f) {
@@ -1006,7 +1190,10 @@ function readAvifDimensions(bytes) {
   while (offset + 20 <= bytes.length) {
     const index = bytes.indexOf("ispe", offset, "ascii");
     if (index === -1 || index + 16 > bytes.length) return null;
-    const dimensions = validImageDimensions(bytes.readUInt32BE(index + 8), bytes.readUInt32BE(index + 12));
+    const dimensions = validImageDimensions(
+      bytes.readUInt32BE(index + 8),
+      bytes.readUInt32BE(index + 12),
+    );
     if (dimensions) return dimensions;
     offset = index + 4;
   }
@@ -1014,27 +1201,62 @@ function readAvifDimensions(bytes) {
 }
 
 function validImageDimensions(width, height) {
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || width > 100000 || height > 100000) return null;
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width <= 0 ||
+    height <= 0 ||
+    width > 100000 ||
+    height > 100000
+  )
+    return null;
   return { width, height };
 }
 
 function renderBrief(report, copy) {
   const context = Object.entries(report.context);
   const summary = report.summary.length
-    ? '<div class="summary-stack">' + report.summary.map((item) => "<p>" + richText(item) + "</p>").join("") + "</div>"
+    ? '<div class="summary-stack">' +
+      report.summary.map((item) => "<p>" + richText(item) + "</p>").join("") +
+      "</div>"
     : "";
   const contextGrid = context.length
     ? '<div class="context-grid">' +
-      context.map(([key, value]) => '<div><span>' + escapeHtml(localizedKey(key, copy)) + "</span><strong>" + richText(value) + "</strong></div>").join("") +
+      context
+        .map(
+          ([key, value]) =>
+            "<div><span>" +
+            escapeHtml(localizedKey(key, copy)) +
+            "</span><strong>" +
+            richText(value) +
+            "</strong></div>",
+        )
+        .join("") +
       "</div>"
     : "";
   if (!summary && !contextGrid) return "";
-  return '<div class="section-heading"><p>' + escapeHtml(copy.briefKicker) + "</p><h2>" + escapeHtml(copy.briefTitle) + "</h2></div>" + summary + contextGrid;
+  return (
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.briefKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.briefTitle) +
+    "</h2></div>" +
+    summary +
+    contextGrid
+  );
 }
 
 function renderEvidence(screenshots, copy) {
   if (!screenshots.length) return "";
-  return '<div class="section-heading"><p>' + escapeHtml(copy.evidenceKicker) + "</p><h2>" + escapeHtml(copy.evidenceTitle) + '</h2></div><div class="evidence-wall">' + screenshots.map((item, index) => renderScreenshot(item, index, copy)).join("") + "</div>";
+  return (
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.evidenceKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.evidenceTitle) +
+    '</h2></div><div class="evidence-wall">' +
+    screenshots.map((item, index) => renderScreenshot(item, index, copy)).join("") +
+    "</div>"
+  );
 }
 
 function renderScreenshot(item, index, copy) {
@@ -1044,7 +1266,11 @@ function renderScreenshot(item, index, copy) {
     .join("");
   const media = item.available
     ? renderEvidenceSource(item)
-    : '<div class="evidence-missing"><strong>' + escapeHtml(copy.unavailable) + "</strong><span>" + escapeHtml(item.assetNote) + "</span></div>";
+    : '<div class="evidence-missing"><strong>' +
+      escapeHtml(copy.unavailable) +
+      "</strong><span>" +
+      escapeHtml(item.assetNote) +
+      "</span></div>";
   const annotations = (item.available ? item.annotations : [])
     .map((annotation, annotationIndex) => {
       const style =
@@ -1053,10 +1279,23 @@ function renderScreenshot(item, index, copy) {
         "%;top:" +
         annotation.y +
         "%;" +
-        (annotation.width === null ? "" : "width:" + annotation.width + "%;height:" + annotation.height + "%;");
+        (annotation.width === null
+          ? ""
+          : "width:" + annotation.width + "%;height:" + annotation.height + "%;");
       const shapeClass = annotation.width === null ? "annotation-pin" : "annotation-box";
       const edgeClasses = annotationEdgeClasses(annotation);
-      return '<span class="' + shapeClass + " tone-" + escapeAttr(annotation.tone) + edgeClasses + '" style="' + style + '" aria-hidden="true"><b>' + (annotationIndex + 1) + "</b></span>";
+      return (
+        '<span class="' +
+        shapeClass +
+        " tone-" +
+        escapeAttr(annotation.tone) +
+        edgeClasses +
+        '" style="' +
+        style +
+        '" aria-hidden="true"><b>' +
+        (annotationIndex + 1) +
+        "</b></span>"
+      );
     })
     .join("");
   const legend = item.annotations.length
@@ -1086,9 +1325,9 @@ function renderScreenshot(item, index, copy) {
     String(index + 1).padStart(2, "0") +
     "</span><strong>" +
     escapeHtml(item.label) +
-    "</strong></div><div class=\"evidence-tags\">" +
+    '</strong></div><div class="evidence-tags">' +
     labels +
-    "</div></figcaption><div class=\"evidence-media\">" +
+    '</div></figcaption><div class="evidence-media">' +
     media +
     annotations +
     "</div>" +
@@ -1140,16 +1379,33 @@ function renderAnnotationLoupe(item, annotation, copy) {
   if (!item.available || !item.pixelWidth || !item.pixelHeight) return "";
   const geometry = annotationLoupeGeometry(item, annotation);
   const label = copy.annotationZoom + ": " + annotation.subject;
-  const target = annotation.width === null
-    ? '<circle class="loupe-target" cx="' + formatSvgNumber(geometry.targetX) + '" cy="' + formatSvgNumber(geometry.targetY) + '" r="' + formatSvgNumber(geometry.radius) + '"></circle>'
-    : '<rect class="loupe-target" x="' + formatSvgNumber(geometry.targetX) + '" y="' + formatSvgNumber(geometry.targetY) + '" width="' + formatSvgNumber(geometry.targetWidth) + '" height="' + formatSvgNumber(geometry.targetHeight) + '"></rect>';
+  const target =
+    annotation.width === null
+      ? '<circle class="loupe-target" cx="' +
+        formatSvgNumber(geometry.targetX) +
+        '" cy="' +
+        formatSvgNumber(geometry.targetY) +
+        '" r="' +
+        formatSvgNumber(geometry.radius) +
+        '"></circle>'
+      : '<rect class="loupe-target" x="' +
+        formatSvgNumber(geometry.targetX) +
+        '" y="' +
+        formatSvgNumber(geometry.targetY) +
+        '" width="' +
+        formatSvgNumber(geometry.targetWidth) +
+        '" height="' +
+        formatSvgNumber(geometry.targetHeight) +
+        '"></rect>';
   return (
     '<span class="loupe-label">' +
     escapeHtml(copy.annotationZoom) +
     '</span><svg class="annotation-loupe tone-' +
     escapeAttr(annotation.tone) +
     '" viewBox="' +
-    [geometry.viewX, geometry.viewY, geometry.viewWidth, geometry.viewHeight].map(formatSvgNumber).join(" ") +
+    [geometry.viewX, geometry.viewY, geometry.viewWidth, geometry.viewHeight]
+      .map(formatSvgNumber)
+      .join(" ") +
     '" overflow="hidden" role="img" aria-label="' +
     escapeAttr(label) +
     '"><title>' +
@@ -1212,7 +1468,8 @@ function fitLoupeView(x, y, width, height, imageWidth, imageHeight) {
   const targetAspect = 16 / 9;
   let viewWidth = width;
   let viewHeight = height;
-  if (viewWidth / viewHeight < targetAspect) viewWidth = Math.min(imageWidth, viewHeight * targetAspect);
+  if (viewWidth / viewHeight < targetAspect)
+    viewWidth = Math.min(imageWidth, viewHeight * targetAspect);
   else viewHeight = Math.min(imageHeight, viewWidth / targetAspect);
   const centerX = x + width / 2;
   const centerY = y + height / 2;
@@ -1235,10 +1492,20 @@ function formatSvgNumber(value) {
 function renderFindings(findings, copy) {
   if (!findings.length) return "";
   return (
-    '<div class="section-heading"><p>' + escapeHtml(copy.findingsKicker) + "</p><h2>" + escapeHtml(copy.findingsTitle) + '</h2></div><div class="finding-list">' +
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.findingsKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.findingsTitle) +
+    '</h2></div><div class="finding-list">' +
     findings
       .map((item, index) => {
-        const screenshotLink = item.screenshotId ? '<a href="#shot-' + escapeAttr(item.screenshotId) + '">' + escapeHtml(copy.seeEvidence) + "</a>" : "";
+        const screenshotLink = item.screenshotId
+          ? '<a href="#shot-' +
+            escapeAttr(item.screenshotId) +
+            '">' +
+            escapeHtml(copy.seeEvidence) +
+            "</a>"
+          : "";
         return (
           '<article class="finding ' +
           severityClass(item.severity) +
@@ -1256,7 +1523,13 @@ function renderFindings(findings, copy) {
           findingCell(copy.structuralCause, item.cause) +
           findingCell(copy.exactMove, item.solution, "solution") +
           "</div>" +
-          (item.roast ? '<p class="earned-roast"><span>' + escapeHtml(copy.earnedRoast) + "</span>" + richText(item.roast) + "</p>" : "") +
+          (item.roast
+            ? '<p class="earned-roast"><span>' +
+              escapeHtml(copy.earnedRoast) +
+              "</span>" +
+              richText(item.roast) +
+              "</p>"
+            : "") +
           "</article>"
         );
       })
@@ -1266,13 +1539,25 @@ function renderFindings(findings, copy) {
 }
 
 function findingCell(label, value, className = "") {
-  return '<div class="' + escapeAttr(className) + '"><span>' + escapeHtml(label) + "</span><p>" + richText(value) + "</p></div>";
+  return (
+    '<div class="' +
+    escapeAttr(className) +
+    '"><span>' +
+    escapeHtml(label) +
+    "</span><p>" +
+    richText(value) +
+    "</p></div>"
+  );
 }
 
 function renderDirections(directions, copy) {
   if (!directions.length) return "";
   return (
-    '<div class="section-heading"><p>' + escapeHtml(copy.directionsKicker) + "</p><h2>" + escapeHtml(copy.directionsTitle) + '</h2></div><div class="direction-grid">' +
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.directionsKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.directionsTitle) +
+    '</h2></div><div class="direction-grid">' +
     directions
       .map(
         (item, index) =>
@@ -1287,8 +1572,16 @@ function renderDirections(directions, copy) {
           "</h3><p>" +
           richText(item.thesis) +
           "</p>" +
-          (item.signature ? "<dl><dt>" + escapeHtml(copy.signature) + "</dt><dd>" + richText(item.signature) + "</dd></dl>" : "") +
-          "<dl><dt>" + escapeHtml(copy.decision) + "</dt><dd>" +
+          (item.signature
+            ? "<dl><dt>" +
+              escapeHtml(copy.signature) +
+              "</dt><dd>" +
+              richText(item.signature) +
+              "</dd></dl>"
+            : "") +
+          "<dl><dt>" +
+          escapeHtml(copy.decision) +
+          "</dt><dd>" +
           richText(item.why) +
           "</dd></dl></article>",
       )
@@ -1300,18 +1593,28 @@ function renderDirections(directions, copy) {
 function renderActions(actions, copy) {
   if (!actions.length) return "";
   return (
-    '<div class="section-heading"><p>' + escapeHtml(copy.movesKicker) + "</p><h2>" + escapeHtml(copy.movesTitle) + '</h2></div><ol class="action-list">' +
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.movesKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.movesTitle) +
+    '</h2></div><ol class="action-list">' +
     actions
       .map(
         (item) =>
-          '<li><span>' +
+          "<li><span>" +
           escapeHtml(item.priority) +
           "</span><div><h3>" +
           escapeHtml(item.title) +
           "</h3><p>" +
           richText(item.detail) +
           "</p>" +
-          (item.proof ? '<p class="proof-target"><b>' + escapeHtml(copy.proof) + "</b> " + richText(item.proof) + "</p>" : "") +
+          (item.proof
+            ? '<p class="proof-target"><b>' +
+              escapeHtml(copy.proof) +
+              "</b> " +
+              richText(item.proof) +
+              "</p>"
+            : "") +
           "</div></li>",
       )
       .join("") +
@@ -1322,10 +1625,23 @@ function renderActions(actions, copy) {
 function renderStringCards(items, kind, copy) {
   if (!items.length) return "";
   return (
-    '<div class="section-heading"><p>' + escapeHtml(copy.preserveKicker) + "</p><h2>" + escapeHtml(copy.preserveTitle) + '</h2></div><div class="string-cards ' +
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.preserveKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.preserveTitle) +
+    '</h2></div><div class="string-cards ' +
     escapeAttr(kind) +
     '">' +
-    items.map((item, index) => '<div><span>' + String(index + 1).padStart(2, "0") + "</span><p>" + richText(item) + "</p></div>").join("") +
+    items
+      .map(
+        (item, index) =>
+          "<div><span>" +
+          String(index + 1).padStart(2, "0") +
+          "</span><p>" +
+          richText(item) +
+          "</p></div>",
+      )
+      .join("") +
     "</div>"
   );
 }
@@ -1333,7 +1649,19 @@ function renderStringCards(items, kind, copy) {
 function renderProof(items, copy) {
   if (!items.length) return "";
   return (
-    '<div class="section-heading"><p>' + escapeHtml(copy.proofKicker) + "</p><h2>" + escapeHtml(copy.proofTitle) + '</h2></div><div class="table-wrap"><table><thead><tr><th>' + escapeHtml(copy.gate) + "</th><th>" + escapeHtml(copy.status) + "</th><th>" + escapeHtml(copy.evidence) + "</th><th>" + escapeHtml(copy.artifact) + "</th></tr></thead><tbody>" +
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.proofKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.proofTitle) +
+    '</h2></div><div class="table-wrap"><table><thead><tr><th>' +
+    escapeHtml(copy.gate) +
+    "</th><th>" +
+    escapeHtml(copy.status) +
+    "</th><th>" +
+    escapeHtml(copy.evidence) +
+    "</th><th>" +
+    escapeHtml(copy.artifact) +
+    "</th></tr></thead><tbody>" +
     items
       .map(
         (item) =>
@@ -1362,7 +1690,11 @@ function renderRisks(risks, limitations, warnings, copy) {
   ].filter((group) => group.items.length);
   if (!groups.length) return "";
   return (
-    '<div class="section-heading"><p>' + escapeHtml(copy.risksKicker) + "</p><h2>" + escapeHtml(copy.risksTitle) + '</h2></div><div class="risk-grid">' +
+    '<div class="section-heading"><p>' +
+    escapeHtml(copy.risksKicker) +
+    "</p><h2>" +
+    escapeHtml(copy.risksTitle) +
+    '</h2></div><div class="risk-grid">' +
     groups
       .map(
         (group) =>
@@ -1399,7 +1731,9 @@ function textOr(value, fallback) {
 }
 
 function localizedKey(value, copy) {
-  const key = String(value).replace(/[\s_-]/g, "").toLowerCase();
+  const key = String(value)
+    .replace(/[\s_-]/g, "")
+    .toLowerCase();
   const known = {
     archetype: copy.archetype,
     usermode: copy.userMode,
@@ -1419,31 +1753,37 @@ function localizedKey(value, copy) {
 }
 
 function localizedDirectionStatus(value, copy) {
-  return {
-    selected: copy.selected,
-    rejected: copy.rejected,
-    explored: copy.explored,
-  }[value] || value;
+  return (
+    {
+      selected: copy.selected,
+      rejected: copy.rejected,
+      explored: copy.explored,
+    }[value] || value
+  );
 }
 
 function localizedProofStatus(value, copy) {
-  return {
-    passed: copy.passed,
-    failed: copy.failed,
-    blocked: copy.blocked,
-    "n/a": copy.notApplicable,
-    unknown: copy.unknown,
-  }[value] || value;
+  return (
+    {
+      passed: copy.passed,
+      failed: copy.failed,
+      blocked: copy.blocked,
+      "n/a": copy.notApplicable,
+      unknown: copy.unknown,
+    }[value] || value
+  );
 }
 
 function localizedScreenshotStage(value, copy) {
-  return {
-    before: copy.stageBefore,
-    reference: copy.stageReference,
-    proposal: copy.stageProposal,
-    after: copy.stageAfter,
-    detail: copy.stageDetail,
-  }[value] || value;
+  return (
+    {
+      before: copy.stageBefore,
+      reference: copy.stageReference,
+      proposal: copy.stageProposal,
+      after: copy.stageAfter,
+      detail: copy.stageDetail,
+    }[value] || value
+  );
 }
 
 function humanize(value) {
@@ -1476,7 +1816,13 @@ function escapeAttr(value) {
 }
 
 function parseArgs(args) {
-  const options = { manifestPath: null, outPath: null, markdownOutPath: null, embedImages: true, strictAssets: false };
+  const options = {
+    manifestPath: null,
+    outPath: null,
+    markdownOutPath: null,
+    embedImages: true,
+    strictAssets: false,
+  };
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
     const [name, inlineValue] = argument.split("=", 2);
@@ -1510,7 +1856,7 @@ const REPORT_CSS = [
   "* { box-sizing:border-box; }",
   "html { scroll-behavior:smooth; background:var(--paper); }",
   "body { margin:0; color:var(--ink); background:var(--paper); font-family:Arial,Helvetica,sans-serif; font-size:16px; line-height:1.55; }",
-  "body::before { content:\"\"; position:fixed; inset:0; pointer-events:none; opacity:.22; background-image:linear-gradient(rgba(18,19,15,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,15,.04) 1px,transparent 1px); background-size:32px 32px; }",
+  'body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.22; background-image:linear-gradient(rgba(18,19,15,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,15,.04) 1px,transparent 1px); background-size:32px 32px; }',
   "a { color:inherit; }",
   "a:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }",
   ".skip-link { position:absolute; left:12px; top:-60px; z-index:30; padding:10px 14px; background:var(--ink); color:white; }",
@@ -1669,7 +2015,8 @@ const REPORT_CSS = [
   "@media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto;} }",
 ].join("\n");
 
-const directRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const directRun =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (directRun) {
   try {
     const options = parseArgs(process.argv.slice(2));

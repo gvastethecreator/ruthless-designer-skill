@@ -56,7 +56,9 @@ if (RULES_BY_ID.size !== ALL_RULES.length) {
 const { options, targets } = parseArgs(process.argv.slice(2));
 
 if (options.gpt || options.gemini) {
-  console.error("Warning: --gpt and --gemini are deprecated no-ops; findings are provider-neutral.");
+  console.error(
+    "Warning: --gpt and --gemini are deprecated no-ops; findings are provider-neutral.",
+  );
 }
 
 if (options.listRules) {
@@ -79,7 +81,9 @@ if (!targets.length && !options.changedOnly) {
   process.exit(2);
 }
 
-const resolvedTargets = (targets.length ? targets : [process.cwd()]).map((target) => path.resolve(target));
+const resolvedTargets = (targets.length ? targets : [process.cwd()]).map((target) =>
+  path.resolve(target),
+);
 
 for (const resolvedTarget of resolvedTargets) {
   if (!fs.existsSync(resolvedTarget)) {
@@ -89,9 +93,10 @@ for (const resolvedTarget of resolvedTargets) {
 }
 
 // Git expands Windows short names such as RUNNER~1. Use the same spelling for the scan.
-const scanTargets = process.platform === "win32"
-  ? resolvedTargets.map((target) => fs.realpathSync.native(target))
-  : resolvedTargets;
+const scanTargets =
+  process.platform === "win32"
+    ? resolvedTargets.map((target) => fs.realpathSync.native(target))
+    : resolvedTargets;
 const reportRoot = resolveReportRoot(scanTargets);
 const allowlist = loadFindingSet(options.allowlist);
 const baseline = loadFindingSet(options.baseline);
@@ -115,7 +120,10 @@ for (const file of [...new Set(files)].sort()) {
 }
 
 const filtered = uniqueFindings(findings)
-  .filter((finding) => !options.category || finding.category === options.category || finding.id === options.category)
+  .filter(
+    (finding) =>
+      !options.category || finding.category === options.category || finding.id === options.category,
+  )
   .filter((finding) => !findingSetHas(allowlist, finding))
   .filter((finding) => !findingSetHas(baseline, finding));
 
@@ -138,7 +146,10 @@ if (options.out) {
   process.stdout.write(rendered);
 }
 
-if (options.failOn && filtered.some((finding) => severityRank[finding.severity] <= severityRank[options.failOn])) {
+if (
+  options.failOn &&
+  filtered.some((finding) => severityRank[finding.severity] <= severityRank[options.failOn])
+) {
   process.exitCode = 1;
 }
 
@@ -148,7 +159,8 @@ function rules() {
       id: "gradient-text",
       category: "slop",
       severity: "P2",
-      message: "Gradient text is not automatically wrong, but it needs a deliberate brand/material role, readable stops, and a solid fallback verified in the rendered state.",
+      message:
+        "Gradient text is not automatically wrong, but it needs a deliberate brand/material role, readable stops, and a solid fallback verified in the rendered state.",
       patterns: [
         /\bbg-clip-text\b[\s\S]{0,180}\bbg-gradient-to-/gi,
         /background-clip\s*:\s*text[\s\S]{0,180}(?:linear|radial)-gradient/gi,
@@ -158,7 +170,8 @@ function rules() {
       id: "side-stripe-border",
       category: "slop",
       severity: "P2",
-      message: "Thick one-sided accent borders read as generated UI. Prefer full borders, tints, icons, or simpler structure.",
+      message:
+        "Thick one-sided accent borders read as generated UI. Prefer full borders, tints, icons, or simpler structure.",
       patterns: [
         /border-(?:left|right)(?:-width)?\s*:\s*(?:[2-9]|\d{2,})px/gi,
         /\bborder-[lr]-(?:2|4|8|\[(?:[2-9]|\d{2,})px\])/gi,
@@ -168,7 +181,8 @@ function rules() {
       id: "purple-blue-gradient",
       category: "slop",
       severity: "P2",
-      message: "Purple/blue/cyan is a common reflex, not an automatic failure. Verify the rendered gradient's role, stop placement, contrast, banding, and connection to the brand or scene.",
+      message:
+        "Purple/blue/cyan is a common reflex, not an automatic failure. Verify the rendered gradient's role, stop placement, contrast, banding, and connection to the brand or scene.",
       patterns: [
         /\bfrom-(?:purple|violet|indigo)-\d+\b[\s\S]{0,160}\bto-(?:blue|cyan|sky|pink|fuchsia|purple|violet|indigo)-\d+\b/gi,
         /linear-gradient\([^;\n]*(?:purple|violet|indigo)[^;\n]*(?:blue|cyan|pink|fuchsia)/gi,
@@ -178,7 +192,8 @@ function rules() {
       id: "cream-surface",
       category: "slop",
       severity: "P2",
-      message: "Cream/beige/paper surfaces are a common safe default. Confirm the palette is intentional.",
+      message:
+        "Cream/beige/paper surfaces are a common safe default. Confirm the palette is intentional.",
       patterns: [
         /--(?:paper|cream|sand|bone|flour|linen|parchment|wheat|biscuit|ivory)\b/gi,
         /\b(?:bg|background(?:-color)?)\s*[:=][^;\n]*(?:cream|sand|beige|linen|ivory|parchment)/gi,
@@ -189,7 +204,8 @@ function rules() {
       id: "nested-card-copy",
       category: "slop",
       severity: "P3",
-      message: "Likely card nesting. Verify whether hierarchy can be flattened with spacing, dividers, or typography.",
+      message:
+        "Likely card nesting. Verify whether hierarchy can be flattened with spacing, dividers, or typography.",
       patterns: [
         /class(?:Name)?=["'][^"']*(?:card|panel|surface)[^"']*["'][\s\S]{0,900}class(?:Name)?=["'][^"']*(?:card|panel|surface)[^"']*["']/gi,
       ],
@@ -198,7 +214,8 @@ function rules() {
       id: "icon-tile-stack",
       category: "slop",
       severity: "P2",
-      message: "Rounded icon tile above heading is a generated feature-card template. Use a more specific layout.",
+      message:
+        "Rounded icon tile above heading is a generated feature-card template. Use a more specific layout.",
       patterns: [
         /(?:rounded-(?:xl|2xl|3xl)|border-radius\s*:\s*(?:1[2-9]|[2-9]\d)px)[\s\S]{0,260}(?:<svg|\bIcon\b)[\s\S]{0,360}<h[1-4]\b/gi,
       ],
@@ -207,7 +224,8 @@ function rules() {
       id: "oversized-radius",
       category: "slop",
       severity: "P2",
-      message: "Very large radii on cards/panels/inputs often look soft and generic. Keep big radii for pills only.",
+      message:
+        "Very large radii on cards/panels/inputs often look soft and generic. Keep big radii for pills only.",
       patterns: [
         /border-radius\s*:\s*(?:3[2-9]|[4-9]\d)px/gi,
         /\brounded-\[(?:3[2-9]|[4-9]\d)px\]|\brounded-3xl\b|\brounded-\[2rem\]/gi,
@@ -217,7 +235,8 @@ function rules() {
       id: "wide-shadow-border",
       category: "slop",
       severity: "P3",
-      message: "Hairline border plus wide shadow is a common generated-card recipe. Prefer one elevation model.",
+      message:
+        "Hairline border plus wide shadow is a common generated-card recipe. Prefer one elevation model.",
       patterns: [
         /border\s*:\s*1px[^;\n]*;[\s\S]{0,220}box-shadow\s*:[^;\n]*(?:1[6-9]|[2-9]\d)px/gi,
         /box-shadow\s*:[^;\n]*(?:1[6-9]|[2-9]\d)px[^;\n]*;[\s\S]{0,220}border\s*:\s*1px/gi,
@@ -227,7 +246,8 @@ function rules() {
       id: "repeating-stripes",
       category: "slop",
       severity: "P3",
-      message: "Repeating stripe gradients need a deliberate texture or information role. Inspect scale, banding, contrast, and repetition in the rendered surface before keeping or removing them.",
+      message:
+        "Repeating stripe gradients need a deliberate texture or information role. Inspect scale, banding, contrast, and repetition in the rendered surface before keeping or removing them.",
       patterns: [/repeating-linear-gradient\(/gi],
     },
     {
@@ -241,7 +261,8 @@ function rules() {
       id: "heavy-blur-effect",
       category: "performance",
       severity: "P2",
-      message: "20px+ blur is expensive and should be a functional material/crossfade choice with runtime proof.",
+      message:
+        "20px+ blur is expensive and should be a functional material/crossfade choice with runtime proof.",
       patterns: [
         /(?:filter|backdrop-filter|backdropFilter)\s*:?\s*["']?[^;"'\n]*blur\(\s*(?:2\d|[3-9]\d|\d{3,})px\s*\)/gi,
         /\b(?:blur|backdrop-blur)-\[(?:2\d|[3-9]\d|\d{3,})px\]/gi,
@@ -251,7 +272,8 @@ function rules() {
       id: "hero-eyebrow",
       category: "slop",
       severity: "P3",
-      message: "Tiny uppercase/tracked eyebrow labels above heroes or every section can read as scaffolded.",
+      message:
+        "Tiny uppercase/tracked eyebrow labels above heroes or every section can read as scaffolded.",
       patterns: [
         /(?:uppercase|text-transform\s*:\s*uppercase)[\s\S]{0,160}(?:tracking-(?:wide|wider|widest)|letter-spacing\s*:\s*(?:[2-9]px|0\.[1-9]em))/gi,
       ],
@@ -260,7 +282,8 @@ function rules() {
       id: "bounce-easing",
       category: "slop",
       severity: "P2",
-      message: "Bounce, wobble, elastic, or strong overshoot easing should be rare and context-specific.",
+      message:
+        "Bounce, wobble, elastic, or strong overshoot easing should be rare and context-specific.",
       patterns: [
         /\banimate-bounce\b|\b(?:bounce|elastic|wobble|jiggle)\b/gi,
         /cubic-bezier\(\s*[-\d.]+\s*,\s*(?:-\d|1\.[1-9]|[2-9])[^)]*\)/gi,
@@ -270,28 +293,36 @@ function rules() {
       id: "marketing-buzzword",
       category: "slop",
       severity: "P3",
-      message: "Generic marketing copy weakens trust. Replace with the literal product action or outcome.",
-      patterns: [/\b(?:streamline|empower|supercharge|world-class|enterprise-grade|next-generation|cutting-edge|seamless|revolutionary)\b/gi],
+      message:
+        "Generic marketing copy weakens trust. Replace with the literal product action or outcome.",
+      patterns: [
+        /\b(?:streamline|empower|supercharge|world-class|enterprise-grade|next-generation|cutting-edge|seamless|revolutionary)\b/gi,
+      ],
     },
     {
       id: "scaffold-label",
       category: "slop",
       severity: "P3",
-      message: "Section/step labels used as visible scaffolding usually read as generated structure. Let the actual content label the sequence.",
+      message:
+        "Section/step labels used as visible scaffolding usually read as generated structure. Let the actual content label the sequence.",
       patterns: [/\b(?:SECTION|QUESTION|STAGE|PHASE|STEP|PASS)\s*(?:0?\d+|[IVX]+)\b/gi],
     },
     {
       id: "generic-placeholder-data",
       category: "slop",
       severity: "P2",
-      message: "Default names, companies, or lorem ipsum make the interface feel fake. Use domain-specific draft content or real fixtures.",
-      patterns: [/\b(?:John Doe|Jane Doe|Jane Smith|Acme Corp|Lorem ipsum|Foo Bar|Example Inc\.?|Nexus Platform|SmartFlow)\b/gi],
+      message:
+        "Default names, companies, or lorem ipsum make the interface feel fake. Use domain-specific draft content or real fixtures.",
+      patterns: [
+        /\b(?:John Doe|Jane Doe|Jane Smith|Acme Corp|Lorem ipsum|Foo Bar|Example Inc\.?|Nexus Platform|SmartFlow)\b/gi,
+      ],
     },
     {
       id: "fake-product-preview",
       category: "slop",
       severity: "P2",
-      message: "Div-based mock browser/dashboard/terminal previews are weak evidence. Use a real screenshot, live component state, generated bitmap, or no preview.",
+      message:
+        "Div-based mock browser/dashboard/terminal previews are weak evidence. Use a real screenshot, live component state, generated bitmap, or no preview.",
       patterns: [
         /\b(?:fake|mock|placeholder)[-_ ]*(?:dashboard|terminal|browser|screenshot|preview)\b/gi,
         /class(?:Name)?=["'][^"']*(?:browser|terminal|dashboard|screenshot|preview)[^"']*["'][\s\S]{0,900}class(?:Name)?=["'][^"']*(?:skeleton|line|bar|dot|row)[^"']*["']/gi,
@@ -301,7 +332,8 @@ function rules() {
       id: "fake-version-metadata",
       category: "slop",
       severity: "P3",
-      message: "Decorative version, branch, sync, or build metadata adds fake specificity. Keep only operational metadata users need.",
+      message:
+        "Decorative version, branch, sync, or build metadata adds fake specificity. Keep only operational metadata users need.",
       patterns: [
         /\b(?:last\s+sync|synced|branch|commit|build|main)\b[\s\S]{0,80}\b(?:v?\d+\.\d+(?:\.\d+)?(?:[-.][\w.]+)?|[0-9a-f]{7,})\b/gi,
       ],
@@ -310,14 +342,16 @@ function rules() {
       id: "transition-all",
       category: "performance",
       severity: "P2",
-      message: "Broad transitions hide bugs and animate unintended properties. Name exact properties.",
+      message:
+        "Broad transitions hide bugs and animate unintended properties. Name exact properties.",
       patterns: [/\btransition-all\b|transition\s*:\s*all\b/gi],
     },
     {
       id: "layout-transition",
       category: "performance",
       severity: "P2",
-      message: "Layout-property transitions can cause jank. Prefer transform/opacity or a deliberate layout technique.",
+      message:
+        "Layout-property transitions can cause jank. Prefer transform/opacity or a deliberate layout technique.",
       patterns: [
         /transition(?:-property)?\s*:\s*[^;\n]*(?:width|height|padding|margin|top|left|right|bottom)/gi,
         /\btransition-\[(?:width|height|padding|margin|top|left|right|bottom)[^\]]*\]/gi,
@@ -327,7 +361,8 @@ function rules() {
       id: "ease-in-ui-motion",
       category: "motion",
       severity: "P2",
-      message: "ease-in on UI entry/opening feels delayed. Prefer ease-out or a strong custom curve.",
+      message:
+        "ease-in on UI entry/opening feels delayed. Prefer ease-out or a strong custom curve.",
       patterns: [
         /(?:transition(?:-timing-function)?|animation(?:-timing-function)?)\s*:[^;\n]*(?<![\w-])ease-in(?!-out|\w)/gi,
         /\bease-in(?!-out)\b/gi,
@@ -337,7 +372,8 @@ function rules() {
       id: "scale-zero-entry",
       category: "motion",
       severity: "P2",
-      message: "scale(0) makes elements appear from nowhere. Start around scale(0.9-0.97) plus opacity.",
+      message:
+        "scale(0) makes elements appear from nowhere. Start around scale(0.9-0.97) plus opacity.",
       patterns: [
         /scale(?:3d|X|Y)?\(\s*0(?:\.0+)?(?:\s|,|\))/gi,
         /\bscale-0\b|\bscale-\[0(?:\.0+)?\]/gi,
@@ -347,7 +383,8 @@ function rules() {
       id: "center-origin-anchored-motion",
       category: "motion",
       severity: "P2",
-      message: "Anchored popovers, dropdowns, menus, and tooltips should scale from the trigger, not center.",
+      message:
+        "Anchored popovers, dropdowns, menus, and tooltips should scale from the trigger, not center.",
       patterns: [
         /(?:popover|dropdown|tooltip|menu)[\s\S]{0,260}(?:transform-origin|transformOrigin)\s*:?\s*["']?center/gi,
         /(?:transform-origin|transformOrigin)\s*:?\s*["']?center[\s\S]{0,260}(?:popover|dropdown|tooltip|menu)/gi,
@@ -357,7 +394,8 @@ function rules() {
       id: "keyframes-dynamic-ui",
       category: "motion",
       severity: "P2",
-      message: "Keyframes restart from zero. Rapidly triggered UI such as toasts, toggles, menus, and drawers should usually retarget through transitions or springs.",
+      message:
+        "Keyframes restart from zero. Rapidly triggered UI such as toasts, toggles, menus, and drawers should usually retarget through transitions or springs.",
       patterns: [
         /@keyframes[\s\S]{0,1200}(?:toast|toggle|switch|drawer|popover|dropdown|menu)/gi,
         /(?:toast|toggle|switch|drawer|popover|dropdown|menu)[\s\S]{0,1200}@keyframes/gi,
@@ -379,7 +417,8 @@ function rules() {
       severity: "P3",
       confidence: "low",
       applicability: "contextual",
-      message: "Framer Motion x/y/scale shorthand is only a performance lead. Profile the interaction under representative load before changing it; shorthand alone is not a defect.",
+      message:
+        "Framer Motion x/y/scale shorthand is only a performance lead. Profile the interaction under representative load before changing it; shorthand alone is not a defect.",
       patterns: [
         /<motion\.[\w.]+[\s\S]{0,500}(?:animate|initial|exit)=\{\{[\s\S]{0,220}\b(?:x|y|scale)\s*:/gi,
       ],
@@ -388,7 +427,8 @@ function rules() {
       id: "parent-css-var-transform-risk",
       category: "motion",
       severity: "P2",
-      message: "Driving many child transforms through parent CSS variables can cause style recalculation. Prefer direct transform writes on the moving element.",
+      message:
+        "Driving many child transforms through parent CSS variables can cause style recalculation. Prefer direct transform writes on the moving element.",
       patterns: [
         /(?:document\.documentElement|document\.body|parentElement|container|root)\.style\.setProperty\(\s*["']--(?:(?:x|y|translate|transform|drag|swipe|motion|offset)(?:[-_][\w-]+)?|[\w-]+[-_](?:x|y|translate|transform|drag|swipe|motion|offset)(?:[-_][\w-]+)?)/gi,
       ],
@@ -397,7 +437,8 @@ function rules() {
       id: "layout-read-write-risk",
       category: "performance",
       severity: "P2",
-      message: "Layout reads near DOM writes can force sync layout. Batch reads before writes or move work out of hot handlers.",
+      message:
+        "Layout reads near DOM writes can force sync layout. Batch reads before writes or move work out of hot handlers.",
       patterns: [
         /(?:getBoundingClientRect|offset(?:Height|Width|Top|Left)|scroll(?:Top|Left|Height|Width)|client(?:Height|Width))[\s\S]{0,360}(?:style\.|classList\.|set[A-Z]\w*\(|setState\()/gi,
         /(?:style\.|classList\.|set[A-Z]\w*\(|setState\()[\s\S]{0,360}(?:getBoundingClientRect|offset(?:Height|Width|Top|Left)|scroll(?:Top|Left|Height|Width)|client(?:Height|Width))/gi,
@@ -407,7 +448,8 @@ function rules() {
       id: "will-change-broad",
       category: "performance",
       severity: "P2",
-      message: "will-change must name sparse exact properties. Broad or layout-heavy hints cost memory and can hurt performance.",
+      message:
+        "will-change must name sparse exact properties. Broad or layout-heavy hints cost memory and can hurt performance.",
       patterns: [
         /will-change\s*:\s*(?:all|auto|width|height|top|left|right|bottom|padding|margin)/gi,
         /\bwill-change-\[(?:all|auto|width|height|top|left|right|bottom|padding|margin)[^\]]*\]/gi,
@@ -417,7 +459,8 @@ function rules() {
       id: "expensive-effect-list-risk",
       category: "performance",
       severity: "P3",
-      message: "Filters, backdrop blur, and large shadows inside repeated rows/cards can become expensive. Verify runtime cost.",
+      message:
+        "Filters, backdrop blur, and large shadows inside repeated rows/cards can become expensive. Verify runtime cost.",
       patterns: [
         /(?:map\(|v-for|each\s*\(|For\s+each)[\s\S]{0,900}(?:backdrop-filter|backdrop-blur|filter\s*:|drop-shadow|box-shadow\s*:[^;\n]*(?:2[4-9]|[3-9]\d)px)/gi,
       ],
@@ -433,21 +476,24 @@ function rules() {
       id: "missing-img-dimensions",
       category: "performance",
       severity: "P2",
-      message: "Images without width/height or intrinsic sizing can cause layout shift. Reserve space or use framework image primitives.",
+      message:
+        "Images without width/height or intrinsic sizing can cause layout shift. Reserve space or use framework image primitives.",
       patterns: [/<img\b(?![^>]*\bwidth=)(?![^>]*\bheight=)[^>]*\bsrc=/gi],
     },
     {
       id: "empty-img-src",
       category: "quality",
       severity: "P1",
-      message: "Empty or placeholder image sources ship broken visuals. Use real assets or remove the tag.",
+      message:
+        "Empty or placeholder image sources ship broken visuals. Use real assets or remove the tag.",
       patterns: [/<img\b[^>]*\bsrc=["'](?:|#|placeholder|TODO|\/?placeholder[^"']*)["'][^>]*>/gi],
     },
     {
       id: "button-name-risk",
       category: "accessibility",
       severity: "P1",
-      message: "Icon-only or empty buttons need accessible names through visible text, aria-label, aria-labelledby, or title.",
+      message:
+        "Icon-only or empty buttons need accessible names through visible text, aria-label, aria-labelledby, or title.",
       patterns: [
         /<button\b(?![^>]*(?:aria-label|aria-labelledby|title)=)[^>]*>\s*(?:<svg[\s\S]*?<\/svg>|<Icon\b[\s\S]*?\/?>|{?\s*}?)\s*<\/button>/gi,
       ],
@@ -465,14 +511,16 @@ function rules() {
       id: "nowrap-risk",
       category: "resilience",
       severity: "P2",
-      message: "No-wrap text can overflow. Confirm truncation, wrapping, or scroll affordance exists.",
+      message:
+        "No-wrap text can overflow. Confirm truncation, wrapping, or scroll affordance exists.",
       patterns: [/\bwhitespace-nowrap\b|white-space\s*:\s*nowrap/gi],
     },
     {
       id: "fixed-width-mobile-risk",
       category: "resilience",
       severity: "P2",
-      message: "Large fixed widths can break small viewports. Use responsive constraints or overflow affordances.",
+      message:
+        "Large fixed widths can break small viewports. Use responsive constraints or overflow affordances.",
       patterns: [
         /\bwidth\s*:\s*(?:[4-9]\d{2,}|\d{4,})px/gi,
         /\b(?:w|min-w|max-w)-\[(?:[4-9]\d{2,}|\d{4,})px\]/gi,
@@ -496,14 +544,16 @@ function rules() {
       id: "z-index-overlay-risk",
       category: "quality",
       severity: "P3",
-      message: "Very high z-index values can signal overlay wars. Check stacking context and focus/fixed layers.",
+      message:
+        "Very high z-index values can signal overlay wars. Check stacking context and focus/fixed layers.",
       patterns: [/z-index\s*:\s*(?:[1-9]\d{3,}|999)|\bz-\[(?:[1-9]\d{3,}|999)\]/gi],
     },
     {
       id: "hardcoded-color-drift",
       category: "design-system",
       severity: "P3",
-      message: "Repeated literal colors can drift from tokens. Prefer semantic tokens when a design system exists.",
+      message:
+        "Repeated literal colors can drift from tokens. Prefer semantic tokens when a design system exists.",
       patterns: [/(?:color|background|border(?:-color)?)\s*:\s*#[0-9a-f]{3,8}\b/gi],
     },
   ];
@@ -515,43 +565,50 @@ function fileRules() {
       id: "missing-reduced-motion-guard",
       category: "accessibility",
       severity: "P2",
-      message: "Motion-heavy files need a reduced-motion path or a documented reason it is not required.",
+      message:
+        "Motion-heavy files need a reduced-motion path or a documented reason it is not required.",
     },
     {
       id: "missing-reduced-transparency-fallback",
       category: "accessibility",
       severity: "P2",
-      message: "Blurred/translucent chrome needs a solid or higher-contrast fallback when it carries structure or text.",
+      message:
+        "Blurred/translucent chrome needs a solid or higher-contrast fallback when it carries structure or text.",
     },
     {
       id: "will-change-mass-layering",
       category: "performance",
       severity: "P2",
-      message: "Many will-change hints in one file can create excessive layers. Keep hints sparse and justified.",
+      message:
+        "Many will-change hints in one file can create excessive layers. Keep hints sparse and justified.",
     },
     {
       id: "ungated-hover-motion",
       category: "motion",
       severity: "P2",
-      message: "Hover motion should be gated to hover-capable fine pointers so touch users do not get hidden or accidental affordances.",
+      message:
+        "Hover motion should be gated to hover-capable fine pointers so touch users do not get hidden or accidental affordances.",
     },
     {
       id: "gesture-missing-pointer-capture",
       category: "motion",
       severity: "P3",
-      message: "Pointer-driven drag/swipe code should usually capture the pointer after drag intent so motion survives leaving bounds.",
+      message:
+        "Pointer-driven drag/swipe code should usually capture the pointer after drag intent so motion survives leaving bounds.",
     },
     {
       id: "native-scrollbar-risk",
       category: "quality",
       severity: "P2",
-      message: "A declared scroll region has no local scrollbar treatment. Inspect native or shared styling for visibility, visual fit, and input behavior. Native appearance alone is not a defect; add custom treatment only for a demonstrated mismatch or explicit brief.",
+      message:
+        "A declared scroll region has no local scrollbar treatment. Inspect native or shared styling for visibility, visual fit, and input behavior. Native appearance alone is not a defect; add custom treatment only for a demonstrated mismatch or explicit brief.",
     },
     {
       id: "improvised-inline-svg-icon",
       category: "design-system",
       severity: "P2",
-      message: "Inline SVG path geometry inside an interactive control needs icon-family and target-size proof. Prefer the project icon system unless the custom vector is product-specific and deliberately constructed.",
+      message:
+        "Inline SVG path geometry inside an interactive control needs icon-family and target-size proof. Prefer the project icon system unless the custom vector is product-specific and deliberately constructed.",
     },
   ];
 }
@@ -592,7 +649,11 @@ function defaultExceptions(rule) {
     );
   }
 
-  if (["glass-default", "heavy-blur-effect", "missing-reduced-transparency-fallback"].includes(rule.id)) {
+  if (
+    ["glass-default", "heavy-blur-effect", "missing-reduced-transparency-fallback"].includes(
+      rule.id,
+    )
+  ) {
     exceptions.push(
       "Decorative blur that carries no structure or text differs from functional chrome; confirm the surface role before escalating.",
     );
@@ -656,15 +717,24 @@ function runFileRules(file, text) {
     );
   }
 
-  const hasTranslucentMaterial = /\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i.test(text);
-  const hasTransparencyFallback = /prefers-reduced-transparency|prefers-contrast|forced-colors/i.test(text);
+  const hasTranslucentMaterial =
+    /\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i.test(
+      text,
+    );
+  const hasTransparencyFallback =
+    /prefers-reduced-transparency|prefers-contrast|forced-colors/i.test(text);
   if (hasTranslucentMaterial && !hasTransparencyFallback) {
     out.push(
       toFinding(
         fileRule("missing-reduced-transparency-fallback"),
         file,
         text,
-        Math.max(0, text.search(/\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i)),
+        Math.max(
+          0,
+          text.search(
+            /\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i,
+          ),
+        ),
         "translucent material without prefers-reduced-transparency, prefers-contrast, or forced-colors fallback",
       ),
     );
@@ -683,30 +753,48 @@ function runFileRules(file, text) {
     );
   }
 
-  const hasHoverMotion = /(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i.test(text);
-  const hasHoverGate = /@media\s*\(\s*hover\s*:\s*hover\s*\)\s*and\s*\(\s*pointer\s*:\s*fine\s*\)/i.test(text);
+  const hasHoverMotion =
+    /(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i.test(
+      text,
+    );
+  const hasHoverGate =
+    /@media\s*\(\s*hover\s*:\s*hover\s*\)\s*and\s*\(\s*pointer\s*:\s*fine\s*\)/i.test(text);
   if (hasHoverMotion && !hasHoverGate) {
     out.push(
       toFinding(
         fileRule("ungated-hover-motion"),
         file,
         text,
-        Math.max(0, text.search(/(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i)),
+        Math.max(
+          0,
+          text.search(
+            /(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i,
+          ),
+        ),
         "hover motion without @media (hover: hover) and (pointer: fine)",
       ),
     );
   }
 
   const hasPointerGesture =
-    /\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i.test(text) &&
-    /\b(?:client[XY]|page[XY]|screen[XY]|movement[XY]|translate[XY]?|transform|drag|swipe|velocity)\b/i.test(text);
+    /\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i.test(
+      text,
+    ) &&
+    /\b(?:client[XY]|page[XY]|screen[XY]|movement[XY]|translate[XY]?|transform|drag|swipe|velocity)\b/i.test(
+      text,
+    );
   if (hasPointerGesture && !/setPointerCapture\b/i.test(text)) {
     out.push(
       toFinding(
         fileRule("gesture-missing-pointer-capture"),
         file,
         text,
-        Math.max(0, text.search(/\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i)),
+        Math.max(
+          0,
+          text.search(
+            /\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i,
+          ),
+        ),
         "pointer gesture without setPointerCapture",
       ),
     );
@@ -716,7 +804,10 @@ function runFileRules(file, text) {
     /overflow(?:-[xy])?\s*:\s*(?:auto|scroll)/i,
     /\boverflow-(?:auto|scroll|x-auto|x-scroll|y-auto|y-scroll)\b/i,
   ]);
-  const hasScrollbarTreatment = /scrollbar-(?:width|color)\s*:|::-(?:webkit-)?scrollbar|\bscrollbar-(?:thin|none)\b/i.test(text);
+  const hasScrollbarTreatment =
+    /scrollbar-(?:width|color)\s*:|::-(?:webkit-)?scrollbar|\bscrollbar-(?:thin|none)\b/i.test(
+      text,
+    );
   if (scrollRegionIndex >= 0 && !hasScrollbarTreatment) {
     out.push(
       toFinding(
@@ -729,7 +820,9 @@ function runFileRules(file, text) {
     );
   }
 
-  const inlineSvgIconIndex = text.search(/<(?:button|a)\b[\s\S]{0,360}<svg\b[\s\S]{0,520}<(?:path|polyline|polygon)\b/i);
+  const inlineSvgIconIndex = text.search(
+    /<(?:button|a)\b[\s\S]{0,360}<svg\b[\s\S]{0,520}<(?:path|polyline|polygon)\b/i,
+  );
   if (inlineSvgIconIndex >= 0) {
     out.push(
       toFinding(
@@ -788,7 +881,15 @@ function defaultConfidence(rule) {
 }
 
 function defaultApplicability(rule) {
-  if (["missing-img-alt", "empty-img-src", "interactive-div", "transition-all", "will-change-broad"].includes(rule.id)) {
+  if (
+    [
+      "missing-img-alt",
+      "empty-img-src",
+      "interactive-div",
+      "transition-all",
+      "will-change-broad",
+    ].includes(rule.id)
+  ) {
     return "direct";
   }
   return "contextual";
@@ -867,7 +968,8 @@ function collectFiles(target, out, changedFiles, isExplicitTarget = false) {
   if (stat.isDirectory()) {
     const name = path.basename(target).toLowerCase();
     if (!isExplicitTarget && !options.includeIgnored && SKIP_DIRS.has(name)) return;
-    for (const entry of fs.readdirSync(target)) collectFiles(path.join(target, entry), out, changedFiles, false);
+    for (const entry of fs.readdirSync(target))
+      collectFiles(path.join(target, entry), out, changedFiles, false);
     return;
   }
   if (!stat.isFile()) return;
@@ -926,7 +1028,9 @@ function resolveReportRoot(scanTargets) {
   }
   if (gitRoots.size === 1) return [...gitRoots][0];
 
-  const anchors = scanTargets.map((target) => (fs.statSync(target).isDirectory() ? target : path.dirname(target)));
+  const anchors = scanTargets.map((target) =>
+    fs.statSync(target).isDirectory() ? target : path.dirname(target),
+  );
   return commonAncestor(anchors);
 }
 
@@ -1091,7 +1195,9 @@ function renderText(payload) {
   if (!payload.findings.length) return `Scanned ${payload.files} file(s). No findings.\n`;
   const lines = [`Scanned ${payload.files} file(s). ${payload.findings.length} finding(s).`];
   for (const finding of payload.findings) {
-    lines.push(`[${finding.severity}] ${finding.id} ${finding.file}:${finding.line} - ${finding.message}`);
+    lines.push(
+      `[${finding.severity}] ${finding.id} ${finding.file}:${finding.line} - ${finding.message}`,
+    );
     lines.push(`  ${finding.snippet}`);
   }
   return `${lines.join("\n")}\n`;
@@ -1108,7 +1214,9 @@ function renderMarkdown(payload) {
   if (payload.findings.length) {
     lines.push("Findings:");
     for (const finding of payload.findings) {
-      lines.push(`- [${finding.severity}] ${finding.id} ${finding.file}:${finding.line} - ${finding.message}`);
+      lines.push(
+        `- [${finding.severity}] ${finding.id} ${finding.file}:${finding.line} - ${finding.message}`,
+      );
     }
   } else {
     lines.push("No findings.");
@@ -1132,5 +1240,7 @@ function publicOptions(value) {
 }
 
 function usage() {
-  console.error("Usage: node detect-ui-antipatterns.mjs [--list-rules | --explain rule-id | <file-or-directory>...] [--json|--format=text|md|json] [--fail-on=P1|P2|P3] [--out file] [--allowlist file] [--baseline file] [--changed-only] [--allow-empty] [--include-ignored] [--category name] [--gpt] [--gemini]");
+  console.error(
+    "Usage: node detect-ui-antipatterns.mjs [--list-rules | --explain rule-id | <file-or-directory>...] [--json|--format=text|md|json] [--fail-on=P1|P2|P3] [--out file] [--allowlist file] [--baseline file] [--changed-only] [--allow-empty] [--include-ignored] [--category name] [--gpt] [--gemini]",
+  );
 }

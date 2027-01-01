@@ -1,53 +1,63 @@
 [
   {
-    "id": "trigger-greenfield-dashboard",
-    "expected": "trigger",
+    "id": "trigger-looks-finished",
+    "prompt": "Everyone loves this landing page and I am about to ship it. Tell me what is wrong with it.",
+    "expected": "trigger"
+  },
+  {
+    "id": "trigger-single-image",
+    "prompt": "Here is the poster. Would an art director sign it?",
+    "expected": "trigger"
+  },
+  {
+    "id": "no-trigger-greenfield-dashboard",
+    "expected": "do-not-trigger",
     "prompt": "Design and implement a complete operations dashboard from scratch. Give it a product-specific visual direction and prove the desktop and mobile result."
   },
   {
-    "id": "trigger-landing",
-    "expected": "trigger",
+    "id": "no-trigger-landing",
+    "expected": "do-not-trigger",
     "prompt": "Create a standout landing page for this product. I do not want another generic SaaS hero and three cards."
   },
   {
-    "id": "trigger-portfolio",
-    "expected": "trigger",
+    "id": "no-trigger-portfolio",
+    "expected": "do-not-trigger",
     "prompt": "Invent a new visual system and portfolio direction for this studio, then build the first page."
   },
   {
-    "id": "trigger-prototype",
-    "expected": "trigger",
+    "id": "no-trigger-prototype",
+    "expected": "do-not-trigger",
     "prompt": "Build a playable shader tool where the canvas dominates and the controls feel like an instrument rather than a form."
   },
   {
-    "id": "trigger-creative-studio",
-    "expected": "trigger",
+    "id": "no-trigger-creative-studio",
+    "expected": "do-not-trigger",
     "prompt": "Invent and build a complete browser-based music production studio where the timeline, current sound, tools, inspectors, shortcuts, save state, and export feel like one coherent instrument."
   },
   {
-    "id": "trigger-command-center",
-    "expected": "trigger",
+    "id": "no-trigger-command-center",
+    "expected": "do-not-trigger",
     "prompt": "Broadly redesign this fleet command center so continuous monitoring, incident ownership, source freshness, keyboard triage, handoff, and recovery determine the entire visual system."
   },
   {
-    "id": "trigger-web-game-hud",
-    "expected": "trigger",
+    "id": "no-trigger-web-game-hud",
+    "expected": "do-not-trigger",
     "prompt": "Create a complete visual direction for a cooperative browser game's HUD, pause, inventory, map, and results UI without changing its renderer or gameplay systems."
   },
   {
-    "id": "trigger-broad-redesign",
-    "expected": "trigger",
+    "id": "no-trigger-broad-redesign",
+    "expected": "do-not-trigger",
     "prompt": "This product works but the entire interface direction is wrong. Reimagine the shell and primary workflow without losing the routes or data model."
   },
   {
-    "id": "trigger-reference-led",
-    "expected": "trigger",
+    "id": "no-trigger-reference-led",
+    "expected": "do-not-trigger",
     "prompt": "Use these screenshots as visual references, extract the system behind them, and create a new interface for our product."
   },
   {
     "id": "trigger-ruthless-critique",
     "expected": "trigger",
-    "prompt": "Roast this dashboard without mercy, identify what is structurally wrong, and show me the much better redesign direction."
+    "prompt": "Roast this dashboard without mercy and tell me what is structurally wrong with it."
   },
   {
     "id": "trigger-visual-verdict",
@@ -55,18 +65,18 @@
     "prompt": "Does this landing page actually look good? Be ruthless and cross-reference the screenshot with the code."
   },
   {
-    "id": "trigger-motion-system-redesign",
-    "expected": "trigger",
+    "id": "no-trigger-motion-system-redesign",
+    "expected": "do-not-trigger",
     "prompt": "Redesign the complete motion language of this spatial command interface. Its scene covers, live alerts, direct manipulation, reduced-motion path, and interrupted transitions currently feel unrelated and cheap."
   },
   {
     "id": "trigger-html-design-dossier",
     "expected": "trigger",
-    "prompt": "Review these screenshots and source, propose a full redesign, and give me a polished standalone HTML report with annotated evidence, alternatives, exact fixes, and proof targets."
+    "prompt": "Tear these screenshots apart and give me the critique as a standalone HTML page with annotated evidence. Change nothing in the product."
   },
   {
-    "id": "trigger-production-redesign",
-    "expected": "trigger",
+    "id": "no-trigger-production-redesign",
+    "expected": "do-not-trigger",
     "prompt": "Redesign and implement the entire multilingual account-settings experience as a production-ready product surface. Saving is optimistic, the page is server-rendered, and the same account may be edited in another tab."
   },
   {
@@ -100,7 +110,7 @@
     "prompt": "Rewrite these five error messages in clearer English. No layout changes."
   },
   {
-    "id": "no-trigger-tiny-component-fix",
+    "id": "no-trigger-repair-tiny-component-fix",
     "expected": "do-not-trigger",
     "prompt": "The tooltip is clipped by overflow hidden. Fix only that visible bug."
   },
@@ -115,17 +125,17 @@
     "prompt": "Implement a new account settings page from the supplied Figma using only the existing components and tokens. Match it exactly; do not invent or redesign anything."
   },
   {
-    "id": "no-trigger-ruthless-single-component-qa",
+    "id": "no-trigger-repair-ruthless-single-component-qa",
     "expected": "do-not-trigger",
     "prompt": "Be ruthless: compare this one button with the reference screenshot and fix its 2px icon misalignment. Keep every other visual unchanged."
   },
   {
-    "id": "no-trigger-isolated-production-fix",
+    "id": "no-trigger-repair-isolated-production-fix",
     "expected": "do-not-trigger",
     "prompt": "Fix only the existing drawer's safe-area padding and focus return bug. Preserve its design and every unrelated behavior."
   },
   {
-    "id": "no-trigger-improve-ui-existing-direction",
+    "id": "no-trigger-repair-existing-direction",
     "expected": "do-not-trigger",
     "prompt": "Improve this existing web dashboard's settings flow with source-backed fixes and runtime proof. Preserve its visual direction, routes, and design system; do not invent a new redesign."
   }

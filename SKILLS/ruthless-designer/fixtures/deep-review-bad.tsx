@@ -1,13 +1,17 @@
 export function DeepReviewBadFixture() {
   const items = ["alpha", "beta", "gamma"];
-  const toastCss = "@keyframes toastIn { from { transform: translateY(100%); } to { transform: translateY(0); } } .toast { animation: toastIn 500ms ease-in; }";
+  const toastCss =
+    "@keyframes toastIn { from { transform: translateY(100%); } to { transform: translateY(0); } } .toast { animation: toastIn 500ms ease-in; }";
 
   return (
     <section className="w-[960px] rounded-3xl bg-gradient-to-r from-purple-500 to-cyan-400">
       <button className="transition-all duration-300">
         <svg viewBox="0 0 16 16" />
       </button>
-      <div className="popover scale-0 ease-in duration-500 hover:scale-110" style={{ transformOrigin: "center" }}>
+      <div
+        className="popover scale-0 ease-in duration-500 hover:scale-110"
+        style={{ transformOrigin: "center" }}
+      >
         Motion trap
       </div>
       <div

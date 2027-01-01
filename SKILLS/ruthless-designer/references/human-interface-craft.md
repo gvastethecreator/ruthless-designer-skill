@@ -16,16 +16,16 @@ Tests do not override product type, icons, density, or component library.
 
 Run in CHOOSE before decorating. Failed test changes the direction card, not the palette.
 
-| Test | Direction fails when | Better move |
-|---|---|---|
-| Purpose | First screen inventories features, not one job | Cut until task, object, or decision owns the viewport |
-| Agency | Onboarding, paywall, or setup is the only door; mistakes have no undo | Open the product. Add undo. Confirm only irreversible |
+| Test           | Direction fails when                                                                           | Better move                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Purpose        | First screen inventories features, not one job                                                 | Cut until task, object, or decision owns the viewport                |
+| Agency         | Onboarding, paywall, or setup is the only door; mistakes have no undo                          | Open the product. Add undo. Confirm only irreversible                |
 | Responsibility | Permissions or personal data demanded at launch, or generated output can cause unreviewed harm | Ask inside the feature. Keep denied states usable. Gate high-risk AI |
-| Familiarity | Standard controls reinvented so the surface looks authored | Keep expected behavior and placement. Put authorship in the artifact |
-| Flexibility | Layout assumes default type, one pointer, one locale | Reflow at large text. Support real inputs |
-| Simplicity | Chrome hidden to look minimal, or a decision lacks its deciding fact | Reveal next action. Add missing context |
-| Craft | Signature is a catalog of materials and motion | Finish alignment, states, feedback first |
-| Delight | Confetti, bounce, or a mascot is the personality | Name target emotion. Earn it through the path |
+| Familiarity    | Standard controls reinvented so the surface looks authored                                     | Keep expected behavior and placement. Put authorship in the artifact |
+| Flexibility    | Layout assumes default type, one pointer, one locale                                           | Reflow at large text. Support real inputs                            |
+| Simplicity     | Chrome hidden to look minimal, or a decision lacks its deciding fact                           | Reveal next action. Add missing context                              |
+| Craft          | Signature is a catalog of materials and motion                                                 | Finish alignment, states, feedback first                             |
+| Delight        | Confetti, bounce, or a mascot is the personality                                               | Name target emotion. Earn it through the path                        |
 
 ## Chrome Versus Content
 

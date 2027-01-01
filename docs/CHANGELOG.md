@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Ruthless Designer now only criticises. It puts the idea on trial before the details, tests every charge and its own verdict, and delivers one verdict with at most five charges. It edits nothing.
+- Repair and reinvention moved to the improve-ui skill.
+- Package checks and evaluation cases now cover critique. The new cases were checked structurally, not run as agent trials.
+
 ## 2026-09-07
 
 - Adapted selected experience-design practices to challenge hidden decision costs, partial effects, misleading AI acceptance, and outcome claims in redesigns.

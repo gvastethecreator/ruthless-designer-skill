@@ -4,10 +4,8 @@
   "groupings": [
     {
       "title": "Design",
-      "description": "Distinctive interface design, aggressive critique, and visual proof.",
-      "skills": [
-        "ruthless-designer"
-      ]
+      "description": "Evidence-based critique of a design. It changes nothing.",
+      "skills": ["ruthless-designer"]
     }
   ]
 }

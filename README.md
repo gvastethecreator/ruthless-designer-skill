@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-> A Codex skill with teeth: distinctive interface creation, broad redesign, aggressive evidence-backed critique, and visual proof that refuses to certify vibes.
+> Fierce, evidence-based critique of a design, however good it looks. It changes nothing.
 
 <p align="center">
   <a href="https://github.com/gvastethecreator/ruthless-designer-skill/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/ruthless-designer-skill.svg?workflow=ci&branch=master&variant=secondary&size=xs" /></a>
@@ -17,39 +17,16 @@
 
 [Project site](https://gvastethecreator.github.io/ruthless-designer-skill/) · [Install](#install) · [Runtime harness](#runtime-evidence-harness) · [Contributing](CONTRIBUTING.md)
 
-Ruthless Designer is hostile to mediocre artifacts and loyal to the user. It kills generic defaults, finds the structural cause behind weak hierarchy, builds the better interface when implementation is requested, and refuses to call unobserved work excellent.
-
-Its aggression has a contract: attack the interface, never its author. Every major blow must earn itself through evidence, user damage, structural cause, an exact fix, and a better design move.
-
 ## Use It For
 
-- Greenfield product screens, dashboards, editors, tools, landing pages, portfolios, and interactive prototypes.
-- Broad redesigns that change hierarchy, composition, or the visual system.
-- Reference-led UI creation from screenshots, URLs, videos, brand assets, or existing products.
-- Decision-heavy dashboards, tables, charts, uncertainty, and dense information design.
-- Deep screenshot/code autopsies, aggressive design critique, and visual QA.
-- Critique/fix/proof loops where the rendered artifact—not the first patch—decides when work stops.
+Hand it a page, an app, a screen, an image or interface code. It answers like the art director who has to sign the work.
 
-Do not use it for isolated component fixes, small visual bugs, accessibility/performance-only repairs, or code-only review without a broad design mandate. A surgical task does not need a designer kicking down every wall in the building.
+- **The idea goes first.** It imagines a rival built on a different idea and says what people lose by getting this one. If no rival wins, the idea stands.
+- **Every charge is tested.** It argues the defence, searches before calling anything missing and measures before giving a number.
+- **The answer is short.** One verdict, then at most five charges, worst first. Each says what is there, what it costs and what should have been there.
+- **It holds its ground.** A fact it missed withdraws a charge. Insistence does not.
 
-## What It Does Differently
-
-- Runs one state machine: `CLASSIFY -> READ -> CHOOSE -> BUILD -> PROVE -> CONTINUE | RESET | STOP`.
-- Loads only the reference route needed for the current surface.
-- Rejects the obvious category default and the fashionable second reflex.
-- Requires one useful, product-specific signature move instead of decorative novelty.
-- Calibrates expression, density, motion, familiarity, confidence, and emotional tone from the audience and task instead of equating product with beige restraint.
-- Makes product state, real content, verified assets, and responsive pressure part of the design.
-- Hardens production claims against stale writes, cross-tab conflicts, hydration drift, lost focus, hostile viewports, failed media, and missing browser capabilities.
-- Keeps critique brutal without letting jokes replace evidence.
-- Preserves mechanisms that already work and limits the first cuts to the root causes that actually exist.
-- Separates `observed`, `captured`, `compared`, `passed`, and `blocked` evidence.
-- Judges production integrity, task effectiveness, and distinctiveness independently.
-- Treats static detector output as a lead, never a visual verdict.
-- Models motion as feedback, state, spatial continuity, attention, or ambient behavior with interruption, repeated-use, reduced-mode, and cleanup proof.
-- Makes alignment anchors, relationship-based spacing, repeated-series parity, safe areas, and scroll ownership measurable finish gates.
-- Rejects cheap generation through product causality, real content, component ecology, and non-website surface contracts rather than a fashion blacklist.
-- Produces synchronized ingestion-first Markdown and standalone HTML design dossiers with lossless evidence, exact annotation zooms, normalized geometry, exact fixes, preservation decisions, and proof limits.
+The [guide](SKILLS/ruthless-designer/SKILL.md) works on its own. Reports default to plain text. The [optional toolkit](SKILLS/ruthless-designer/toolkit.md) documents the repository's extra checks and report formats.
 
 ## Install
 
@@ -64,7 +41,7 @@ Portable copy install on macOS/Linux:
 ```bash
 target="${CODEX_HOME:-$HOME/.codex}/skills/ruthless-designer"
 mkdir -p "$target"
-cp -R ./SKILLS/ruthless-designer/. "$target/"
+cp ./SKILLS/ruthless-designer/SKILL.md "$target/"
 ```
 
 Portable copy install on PowerShell:
@@ -73,7 +50,7 @@ Portable copy install on PowerShell:
 $skillsRoot = if ($env:CODEX_HOME) { Join-Path $env:CODEX_HOME "skills" } else { Join-Path $env:USERPROFILE ".codex\skills" }
 $target = Join-Path $skillsRoot "ruthless-designer"
 New-Item -ItemType Directory -Force $target | Out-Null
-Copy-Item -Recurse -Force .\SKILLS\ruthless-designer\* $target
+Copy-Item -Force .\SKILLS\ruthless-designer\SKILL.md $target
 ```
 
 Those copy commands are for consumers without the canonical checkout. `SKILLS/ruthless-designer` is the only editable skill directory. Workspace copies should be junctions or symbolic links to it; never edit or synchronize a second physical copy.
@@ -81,20 +58,16 @@ Those copy commands are for consumers without the canonical checkout. `SKILLS/ru
 ## Usage
 
 ```text
-Use $ruthless-designer to create and implement a scheduling dashboard whose current conflicts dominate the interface.
+Use $ruthless-designer on this landing page. Everyone says it looks great.
 ```
 
 ```text
-Use $ruthless-designer to reimagine this editor. Keep routes and shortcuts, but kill the shell that buries the canvas under diagnostics.
+Use $ruthless-designer to tear this app apart. Open it and use it before you judge.
 ```
 
 ```text
-Use $ruthless-designer to roast this screenshot and implementation. Give me the real design crime, source cause, up to five cuts without filler, what must not break, and the better redesign.
+Use $ruthless-designer on this poster. I only have the image.
 ```
-
-The skill answers in the user's language. It does not use praise sandwiches, corporate filler, or generic advice such as "improve hierarchy" without naming what must dominate and what must die. Its language gate preserves product voice, names sources, cuts generated-writing patterns, and makes the smallest effective edit across UI copy, briefs, critiques, reports, and handoffs.
-
-Use `improve-ui` when the existing interface direction should stay intact and the task is a source-backed, verified implementation improvement. Use `ruthless-designer` when the task needs a new direction, a broad redesign, or a deep visual autopsy that can justify replacing the current structure.
 
 ## Validate The Package
 
@@ -173,9 +146,9 @@ Runtime screenshots and logs can contain private product data. The harness remov
 
 Material critiques, screenshot reviews, design proposals, and redesign proposals can be delivered as synchronized evidence dossiers. Write the structured manifest, then generate strict ingestion-first Markdown plus standalone HTML:
 
-~~~bash
+```bash
 node SKILLS/ruthless-designer/scripts/generate-design-report.mjs --manifest ./output/ruthless-designer/app-shell/report-manifest.json --out ./output/ruthless-designer/app-shell/report.html --strict-assets
-~~~
+```
 
 The generator always writes `report.md` beside `report.html` (or accepts `--markdown-out <path.md>`), copies local evidence losslessly into `report-assets/`, and keeps both views on the same normalized manifest. It validates annotation geometry and cross-references, requires every marker to name its literal visible subject, rejects proposal callouts on before/reference evidence, and renders exact context-padded annotation zooms when dimensions are available. It also escapes hostile text, embeds supported local images in HTML, fails strict mode on missing/corrupt/external assets, remains readable without JavaScript, and prints cleanly. Draft mode exposes missing or remote evidence in both reports as a sanitized visible warning instead of silently omitting or fetching it.
 
@@ -219,8 +192,8 @@ The installer validates every destination before mutating any of them, rejects n
 
 ## Project Structure
 
-- [`SKILL.md`](./SKILLS/ruthless-designer/SKILL.md): compact trigger, voice, state machine, and route selector.
-- [`references/`](./SKILLS/ruthless-designer/references): creation, direction, product, production hardening, brand, data/information, visual craft, language/authorship, critique, motion implementation, proof, tooling, and contrasting examples.
+- [`SKILL.md`](./SKILLS/ruthless-designer/SKILL.md): standalone critique guide.
+- [`references/`](./SKILLS/ruthless-designer/references): optional maintainer notes the guide does not load, on creation, direction, product, production hardening, brand, data/information, visual craft, language/authorship, critique, motion implementation, proof, tooling, and contrasting examples.
 - [`scripts/`](./SKILLS/ruthless-designer/scripts): dependency-free static detector and runtime evidence harness.
 - [`tests/`](./tests): positive, negative, adversarial, validator, doctor, and installer regression tests.
 - [`evals/`](./evals): trigger and behavioral contracts for clean-context forward testing.
@@ -240,5 +213,3 @@ Preview public skill project.
 Released under the [MIT License](./LICENSE).
 
 Support continued maintenance through [GitHub Sponsors](https://github.com/sponsors/gvastethecreator) or [Ko-fi](https://ko-fi.com/gvaste). Report vulnerabilities through the private route in [SECURITY.md](SECURITY.md).
-
-

@@ -66,7 +66,8 @@ function defaultTargets() {
 function validateSource(requestedPath) {
   if (!fs.existsSync(requestedPath)) fail(`Source skill does not exist: ${requestedPath}`);
   const stat = fs.lstatSync(requestedPath);
-  if (stat.isSymbolicLink()) fail(`Source must be the real canonical directory, not a link: ${requestedPath}`);
+  if (stat.isSymbolicLink())
+    fail(`Source must be the real canonical directory, not a link: ${requestedPath}`);
   if (!stat.isDirectory()) fail(`Source must be a directory: ${requestedPath}`);
   if (!fs.existsSync(path.join(requestedPath, "SKILL.md"))) {
     fail(`Source skill is missing SKILL.md: ${requestedPath}`);
@@ -110,7 +111,8 @@ function inspectTarget(requestedPath, source, sourceManifest) {
     }
     const immediateTarget = path.resolve(path.dirname(absolute), fs.readlinkSync(absolute));
     // A Windows junction can store the requested 8.3 path even though realpath expands it.
-    const directWindowsPath = process.platform === "win32" && samePath(immediateTarget, source.requestedPath);
+    const directWindowsPath =
+      process.platform === "win32" && samePath(immediateTarget, source.requestedPath);
     if (!samePath(immediateTarget, source.realPath) && !directWindowsPath) {
       return {
         ...targetResult(
@@ -125,7 +127,13 @@ function inspectTarget(requestedPath, source, sourceManifest) {
       };
     }
     return {
-      ...targetResult(absolute, realPath, "linked", true, "target resolves to the canonical source"),
+      ...targetResult(
+        absolute,
+        realPath,
+        "linked",
+        true,
+        "target resolves to the canonical source",
+      ),
       linkType: "direct",
       files: sourceManifest.size,
     };
@@ -143,7 +151,13 @@ function inspectTarget(requestedPath, source, sourceManifest) {
 
   if (linked) {
     return {
-      ...targetResult(absolute, realPath, "misdirected", false, "link resolves to a different location"),
+      ...targetResult(
+        absolute,
+        realPath,
+        "misdirected",
+        false,
+        "link resolves to a different location",
+      ),
       linkType: "direct",
       files: targetManifest.size,
       differences,
@@ -159,7 +173,13 @@ function inspectTarget(requestedPath, source, sourceManifest) {
   }
 
   return {
-    ...targetResult(absolute, realPath, "copy", false, "target is a separate directory, not a link to source"),
+    ...targetResult(
+      absolute,
+      realPath,
+      "copy",
+      false,
+      "target is a separate directory, not a link to source",
+    ),
     files: targetManifest.size,
     differences,
   };
@@ -242,29 +262,37 @@ function normalize(value) {
 
 function renderText(result) {
   console.log(`Source: ${result.source.requestedPath}`);
-  if (!samePath(result.source.realPath, result.source.requestedPath)) console.log(`  real: ${result.source.realPath}`);
+  if (!samePath(result.source.realPath, result.source.requestedPath))
+    console.log(`  real: ${result.source.realPath}`);
   console.log(`  files: ${result.source.files}`);
   for (const target of result.targets) {
     console.log(`Target: ${target.requestedPath}`);
-    if (target.realPath && !samePath(target.realPath, target.requestedPath)) console.log(`  real: ${target.realPath}`);
+    if (target.realPath && !samePath(target.realPath, target.requestedPath))
+      console.log(`  real: ${target.realPath}`);
     console.log(`  status: ${target.status}`);
     console.log(`  healthy: ${target.healthy ? "yes" : "no"}`);
     console.log(`  reason: ${target.reason}`);
     console.log(`  files: ${target.files}`);
     for (const difference of target.differences.slice(0, 20)) console.log(`  - ${difference}`);
-    if (target.differences.length > 20) console.log(`  - ... ${target.differences.length - 20} more`);
+    if (target.differences.length > 20)
+      console.log(`  - ... ${target.differences.length - 20} more`);
   }
   console.log(`All targets resolve to canonical source: ${result.healthy ? "yes" : "no"}`);
 }
 
 function fail(message, showUsage = false) {
   console.error(message);
-  if (showUsage) console.error("Usage: node scripts/doctor-skill.mjs [--source path] [--target path] [--check] [--json]");
+  if (showUsage)
+    console.error(
+      "Usage: node scripts/doctor-skill.mjs [--source path] [--target path] [--check] [--json]",
+    );
   process.exit(2);
 }
 
 function usage(exitCode) {
   const stream = exitCode === 0 ? process.stdout : process.stderr;
-  stream.write("Usage: node scripts/doctor-skill.mjs [--source path] [--target path] [--check] [--json]\n");
+  stream.write(
+    "Usage: node scripts/doctor-skill.mjs [--source path] [--target path] [--check] [--json]\n",
+  );
   process.exit(exitCode);
 }

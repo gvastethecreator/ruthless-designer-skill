@@ -7,7 +7,13 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const harnessPath = path.join(repoRoot, "SKILLS", "ruthless-designer", "scripts", "run-interface-review.mjs");
+const harnessPath = path.join(
+  repoRoot,
+  "SKILLS",
+  "ruthless-designer",
+  "scripts",
+  "run-interface-review.mjs",
+);
 
 function tempDir(name) {
   return fs.mkdtempSync(path.join(os.tmpdir(), `ruthless-designer-${name}-`));
@@ -50,7 +56,10 @@ test("existing outputs require explicit overwrite and inputs stay protected", (t
   const allowed = runHarness(["--path", target, "--out", outDir, "--overwrite"]);
   assert.equal(allowed.status, 0, allowed.stderr || allowed.stdout);
   assert.notEqual(fs.readFileSync(path.join(outDir, "README.md"), "utf8"), "keep readme\n");
-  assert.equal(fs.readFileSync(target, "utf8"), "export const Component = () => <main>Example</main>;\n");
+  assert.equal(
+    fs.readFileSync(target, "utf8"),
+    "export const Component = () => <main>Example</main>;\n",
+  );
 
   const input = path.join(outDir, "README.md");
   const before = fs.readFileSync(input, "utf8");
@@ -112,7 +121,10 @@ test("the browser contrast audit keeps text in the map callback scope", () => {
 test("the browser contrast audit composites translucent surfaces over their ancestors", () => {
   const source = fs.readFileSync(harnessPath, "utf8");
 
-  assert.match(source, /const layers = \[\];[\s\S]*layers\.push\(color\);[\s\S]*for \(const color of layers\.reverse\(\)\)/);
+  assert.match(
+    source,
+    /const layers = \[\];[\s\S]*layers\.push\(color\);[\s\S]*for \(const color of layers\.reverse\(\)\)/,
+  );
 });
 
 function makeFakePlaywright(sandbox) {
@@ -209,7 +221,13 @@ test("a missing target writes a blocked review and exits as invalid input", () =
     result: "blocked",
     highestSeverity: null,
     observedDimensions: [],
-    unknownDimensions: ["accessibility", "performance", "themingDesignSystem", "responsiveContent", "antiSlop"],
+    unknownDimensions: [
+      "accessibility",
+      "performance",
+      "themingDesignSystem",
+      "responsiveContent",
+      "antiSlop",
+    ],
     evidence: {
       static: { observation: "blocked", files: 0 },
       runtime: {
@@ -271,7 +289,13 @@ test("a blocked detector is reported as blocked evidence", () => {
 
 test("an unresolved P1 reports findings and blocks the production-integrity claim", () => {
   const sandbox = tempDir("p1-assessment");
-  const target = path.join(repoRoot, "SKILLS", "ruthless-designer", "fixtures", "deep-review-bad.tsx");
+  const target = path.join(
+    repoRoot,
+    "SKILLS",
+    "ruthless-designer",
+    "fixtures",
+    "deep-review-bad.tsx",
+  );
   const outDir = path.join(sandbox, "review");
 
   const result = runHarness(["--path", target, "--out", outDir]);
@@ -300,7 +324,11 @@ test("a clean static scan is observed evidence, not visual certification", () =>
   assert.equal(review.gates.find((gate) => gate.gate === "static-detector")?.status, "pass");
   assert.equal(review.assessment.result, "evidence-collected");
   assert.deepEqual(review.assessment.observedDimensions, ["themingDesignSystem", "antiSlop"]);
-  assert.deepEqual(review.assessment.unknownDimensions, ["accessibility", "performance", "responsiveContent"]);
+  assert.deepEqual(review.assessment.unknownDimensions, [
+    "accessibility",
+    "performance",
+    "responsiveContent",
+  ]);
   assert.deepEqual(review.assessment.evidence.static, { observation: "observed", files: 1 });
   assert.equal(review.assessment.claims.productionIntegrity, "limited");
   assert.equal(review.assessment.claims.taskEffectiveness, "not-assessed");
@@ -371,15 +399,25 @@ test("expect-assessment records a passing evidence-collected expectation", () =>
   const outDir = path.join(sandbox, "review");
   fs.writeFileSync(target, "export const Component = () => <main><h1>Account</h1></main>;\n");
 
-  const result = runHarness(["--path", target, "--out", outDir, "--expect-assessment", "evidence-collected"]);
+  const result = runHarness([
+    "--path",
+    target,
+    "--out",
+    outDir,
+    "--expect-assessment",
+    "evidence-collected",
+  ]);
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const review = readReview(outDir);
-  assert.deepEqual(review.expectations.find((item) => item.expectation === "assessment:evidence-collected"), {
-    expectation: "assessment:evidence-collected",
-    status: "pass",
-    detail: "actual evidence-collected",
-  });
+  assert.deepEqual(
+    review.expectations.find((item) => item.expectation === "assessment:evidence-collected"),
+    {
+      expectation: "assessment:evidence-collected",
+      status: "pass",
+      detail: "actual evidence-collected",
+    },
+  );
 });
 
 test("expect-assessment can smoke-test a known blocked package without hiding its failed gate", () => {
@@ -402,11 +440,14 @@ test("expect-assessment can smoke-test a known blocked package without hiding it
   const review = readReview(outDir);
   assert.equal(review.assessment.result, "blocked");
   assert.equal(review.gates.find((gate) => gate.gate === "runtime-visual")?.status, "fail");
-  assert.deepEqual(review.expectations.find((item) => item.expectation === "assessment:blocked"), {
-    expectation: "assessment:blocked",
-    status: "pass",
-    detail: "actual blocked",
-  });
+  assert.deepEqual(
+    review.expectations.find((item) => item.expectation === "assessment:blocked"),
+    {
+      expectation: "assessment:blocked",
+      status: "pass",
+      detail: "actual blocked",
+    },
+  );
 
   const strictResult = runHarness([
     "--path",
@@ -431,11 +472,14 @@ test("expect-assessment mismatch records a failure and exits one", () => {
 
   assert.equal(result.status, 1, result.stderr || result.stdout);
   const review = readReview(outDir);
-  assert.deepEqual(review.expectations.find((item) => item.expectation === "assessment:findings"), {
-    expectation: "assessment:findings",
-    status: "fail",
-    detail: "actual evidence-collected",
-  });
+  assert.deepEqual(
+    review.expectations.find((item) => item.expectation === "assessment:findings"),
+    {
+      expectation: "assessment:findings",
+      status: "fail",
+      detail: "actual evidence-collected",
+    },
+  );
 });
 
 test("expect-assessment rejects unknown results as invalid input", () => {
@@ -540,7 +584,10 @@ test("textual signature proof plus a screenshot remains captured but unverified"
   const signatureGate = review.gates.find((gate) => gate.gate === "signature-proof");
   assert.equal(signatureGate?.status, "fail");
   assert.match(signatureGate?.detail || "", /captured but remains unverified/i);
-  assert.equal(review.ledger.evidence.find((item) => item.type === "signature-proof")?.observation, "captured-unverified");
+  assert.equal(
+    review.ledger.evidence.find((item) => item.type === "signature-proof")?.observation,
+    "captured-unverified",
+  );
 });
 
 test("signature proof passes only with a successful observable signature assertion", () => {
@@ -569,7 +616,10 @@ test("signature proof passes only with a successful observable signature asserti
   const review = readReview(outDir);
   assert.equal(review.gates.find((gate) => gate.gate === "signature-proof")?.status, "pass");
   assert.equal(review.runtime.results[0].signatureAssertion?.verified, true);
-  assert.equal(review.ledger.evidence.find((item) => item.type === "signature-proof")?.observation, "verified");
+  assert.equal(
+    review.ledger.evidence.find((item) => item.type === "signature-proof")?.observation,
+    "verified",
+  );
 });
 
 test("listing async states without successful action groups does not count as coverage", () => {
@@ -579,7 +629,17 @@ test("listing async states without successful action groups does not count as co
   const states = "empty,loading,error,permission,long-content,slow-network,rapid-click";
 
   const result = runHarness(
-    ["--url", "https://example.test", "--out", outDir, "--async-ui", "--states", states, "--viewport", "320x480"],
+    [
+      "--url",
+      "https://example.test",
+      "--out",
+      outDir,
+      "--async-ui",
+      "--states",
+      states,
+      "--viewport",
+      "320x480",
+    ],
     { env: { PLAYWRIGHT_PATH: fakePlaywright } },
   );
 
@@ -597,8 +657,26 @@ test("async coverage rejects named action groups with no observable assertion", 
   const sandbox = tempDir("async-action-groups");
   const outDir = path.join(sandbox, "review");
   const fakePlaywright = makeFakePlaywright(sandbox);
-  const states = ["empty", "loading", "error", "permission", "long-content", "slow-network", "rapid-click"];
-  const args = ["--url", "https://example.test", "--out", outDir, "--async-ui", "--states", states.join(","), "--viewport", "320x480"];
+  const states = [
+    "empty",
+    "loading",
+    "error",
+    "permission",
+    "long-content",
+    "slow-network",
+    "rapid-click",
+  ];
+  const args = [
+    "--url",
+    "https://example.test",
+    "--out",
+    outDir,
+    "--async-ui",
+    "--states",
+    states.join(","),
+    "--viewport",
+    "320x480",
+  ];
   for (const state of states) {
     const actionsPath = path.join(sandbox, `${state}.json`);
     fs.writeFileSync(actionsPath, JSON.stringify({ actions: [] }));
@@ -620,17 +698,41 @@ test("async coverage passes only when every state has a verified observable asse
   const sandbox = tempDir("async-verified-action-groups");
   const outDir = path.join(sandbox, "review");
   const fakePlaywright = makeFakePlaywright(sandbox);
-  const states = ["empty", "loading", "error", "permission", "long-content", "slow-network", "rapid-click"];
-  const args = ["--url", "https://example.test", "--out", outDir, "--async-ui", "--states", states.join(","), "--viewport", "320x480"];
+  const states = [
+    "empty",
+    "loading",
+    "error",
+    "permission",
+    "long-content",
+    "slow-network",
+    "rapid-click",
+  ];
+  const args = [
+    "--url",
+    "https://example.test",
+    "--out",
+    outDir,
+    "--async-ui",
+    "--states",
+    states.join(","),
+    "--viewport",
+    "320x480",
+  ];
   for (const state of states) {
     const actionsPath = path.join(sandbox, `${state}.json`);
     const assertion =
       state === "loading"
         ? { type: "assert-text", selector: "#state-loading", value: "ready" }
         : state === "permission"
-          ? [{ type: "click", selector: "#go-permission" }, { type: "assert-url", value: "/permission" }]
+          ? [
+              { type: "click", selector: "#go-permission" },
+              { type: "assert-url", value: "/permission" },
+            ]
           : { type: "assert-visible", selector: `#state-${state}` };
-    fs.writeFileSync(actionsPath, JSON.stringify({ actions: Array.isArray(assertion) ? assertion : [assertion] }));
+    fs.writeFileSync(
+      actionsPath,
+      JSON.stringify({ actions: Array.isArray(assertion) ? assertion : [assertion] }),
+    );
     args.push("--action-group", `${state}=${actionsPath}`);
   }
 
@@ -639,19 +741,43 @@ test("async coverage passes only when every state has a verified observable asse
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const review = readReview(outDir);
   assert.equal(review.gates.find((item) => item.gate === "async-state-coverage")?.status, "pass");
-  assert.equal(review.runtime.results.every((item) => item.assertions.some((assertion) => assertion.verified)), true);
+  assert.equal(
+    review.runtime.results.every((item) => item.assertions.some((assertion) => assertion.verified)),
+    true,
+  );
 });
 
 test("async coverage fails when a declared state's observable assertion fails", () => {
   const sandbox = tempDir("async-failed-assertion");
   const outDir = path.join(sandbox, "review");
   const fakePlaywright = makeFakePlaywright(sandbox);
-  const states = ["empty", "loading", "error", "permission", "long-content", "slow-network", "rapid-click"];
-  const args = ["--url", "https://example.test", "--out", outDir, "--async-ui", "--states", states.join(","), "--viewport", "320x480"];
+  const states = [
+    "empty",
+    "loading",
+    "error",
+    "permission",
+    "long-content",
+    "slow-network",
+    "rapid-click",
+  ];
+  const args = [
+    "--url",
+    "https://example.test",
+    "--out",
+    outDir,
+    "--async-ui",
+    "--states",
+    states.join(","),
+    "--viewport",
+    "320x480",
+  ];
   for (const state of states) {
     const actionsPath = path.join(sandbox, `${state}.json`);
     const selector = state === "error" ? "#missing" : `#state-${state}`;
-    fs.writeFileSync(actionsPath, JSON.stringify({ actions: [{ type: "assert-visible", selector }] }));
+    fs.writeFileSync(
+      actionsPath,
+      JSON.stringify({ actions: [{ type: "assert-visible", selector }] }),
+    );
     args.push("--action-group", `${state}=${actionsPath}`);
   }
 
@@ -669,9 +795,12 @@ test("a browser launch failure still writes a redacted blocked review", () => {
   const outDir = path.join(sandbox, "review");
   const fakePlaywright = makeFakePlaywright(sandbox);
 
-  const result = runHarness(["--url", "https://example.test/private?api_key=visible#fragment", "--out", outDir], {
-    env: { PLAYWRIGHT_PATH: fakePlaywright, FAKE_PLAYWRIGHT_MODE: "launch-error" },
-  });
+  const result = runHarness(
+    ["--url", "https://example.test/private?api_key=visible#fragment", "--out", outDir],
+    {
+      env: { PLAYWRIGHT_PATH: fakePlaywright, FAKE_PLAYWRIGHT_MODE: "launch-error" },
+    },
+  );
 
   assert.equal(result.status, 1, result.stderr || result.stdout);
   const review = readReview(outDir);
@@ -690,17 +819,29 @@ test("CLS uses 0.1 by default and only becomes zero-tolerance when strict mode i
   const strictOut = path.join(sandbox, "strict-review");
   const env = { PLAYWRIGHT_PATH: fakePlaywright, FAKE_CLS: "0.05" };
 
-  const defaultResult = runHarness(["--url", "https://example.test", "--out", defaultOut, "--viewport", "320x480"], { env });
-  const strictResult = runHarness(["--url", "https://example.test", "--out", strictOut, "--viewport", "320x480", "--strict-cls"], { env });
+  const defaultResult = runHarness(
+    ["--url", "https://example.test", "--out", defaultOut, "--viewport", "320x480"],
+    { env },
+  );
+  const strictResult = runHarness(
+    ["--url", "https://example.test", "--out", strictOut, "--viewport", "320x480", "--strict-cls"],
+    { env },
+  );
 
   assert.equal(defaultResult.status, 0, defaultResult.stderr || defaultResult.stdout);
   assert.equal(strictResult.status, 0, strictResult.stderr || strictResult.stdout);
   const defaultReview = readReview(defaultOut);
   const strictReview = readReview(strictOut);
   assert.equal(defaultReview.ledger.context.clsThreshold, 0.1);
-  assert.equal(defaultReview.findings.some((finding) => finding.id === "layout-shift"), false);
+  assert.equal(
+    defaultReview.findings.some((finding) => finding.id === "layout-shift"),
+    false,
+  );
   assert.equal(strictReview.ledger.context.clsThreshold, 0);
-  assert.equal(strictReview.findings.some((finding) => finding.id === "layout-shift"), true);
+  assert.equal(
+    strictReview.findings.some((finding) => finding.id === "layout-shift"),
+    true,
+  );
 });
 
 test("hit-area findings separate minimum review from comfort advisory", () => {
@@ -716,8 +857,12 @@ test("hit-area findings separate minimum review from comfort advisory", () => {
     env: { PLAYWRIGHT_PATH: fakePlaywright, FAKE_HIT_SIZE: "20" },
   });
 
-  const advisory = readReview(advisoryOut).findings.find((finding) => finding.id === "small-hit-area-advisory");
-  const minimum = readReview(minimumOut).findings.find((finding) => finding.id === "small-hit-area");
+  const advisory = readReview(advisoryOut).findings.find(
+    (finding) => finding.id === "small-hit-area-advisory",
+  );
+  const minimum = readReview(minimumOut).findings.find(
+    (finding) => finding.id === "small-hit-area",
+  );
   assert.equal(advisory?.severity, "P3");
   assert.match(advisory?.message || "", /advisory|not a uniform WCAG failure/i);
   assert.equal(minimum?.severity, "P2");
@@ -730,9 +875,12 @@ test("detail capture requests DPR 2 browser evidence and records it in context",
   const outDir = path.join(sandbox, "review");
   const pageOptions = path.join(sandbox, "page-options.json");
 
-  const result = runHarness(["--url", "https://example.test", "--out", outDir, "--viewport", "320x480", "--detail-capture"], {
-    env: { PLAYWRIGHT_PATH: fakePlaywright, FAKE_PAGE_OPTIONS: pageOptions },
-  });
+  const result = runHarness(
+    ["--url", "https://example.test", "--out", outDir, "--viewport", "320x480", "--detail-capture"],
+    {
+      env: { PLAYWRIGHT_PATH: fakePlaywright, FAKE_PAGE_OPTIONS: pageOptions },
+    },
+  );
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.equal(JSON.parse(fs.readFileSync(pageOptions, "utf8")).deviceScaleFactor, 2);
@@ -744,19 +892,27 @@ test("runtime finish diagnostics expose scrollbar, icon, spacing, and gradient r
   const fakePlaywright = makeFakePlaywright(sandbox);
   const outDir = path.join(sandbox, "review");
 
-  const result = runHarness(["--url", "https://example.test", "--out", outDir, "--viewport", "320x480"], {
-    env: {
-      PLAYWRIGHT_PATH: fakePlaywright,
-      FAKE_NATIVE_SCROLLBAR: "1",
-      FAKE_ICON_MISALIGNMENT: "1",
-      FAKE_SPACING_DRIFT: "1",
-      FAKE_GRADIENT: "1",
+  const result = runHarness(
+    ["--url", "https://example.test", "--out", outDir, "--viewport", "320x480"],
+    {
+      env: {
+        PLAYWRIGHT_PATH: fakePlaywright,
+        FAKE_NATIVE_SCROLLBAR: "1",
+        FAKE_ICON_MISALIGNMENT: "1",
+        FAKE_SPACING_DRIFT: "1",
+        FAKE_GRADIENT: "1",
+      },
     },
-  });
+  );
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const ids = readReview(outDir).findings.map((finding) => finding.id);
-  for (const id of ["native-scrollbar-runtime", "icon-text-misalignment", "inconsistent-repeated-spacing", "gradient-finish-review"]) {
+  for (const id of [
+    "native-scrollbar-runtime",
+    "icon-text-misalignment",
+    "inconsistent-repeated-spacing",
+    "gradient-finish-review",
+  ]) {
     assert.ok(ids.includes(id), `expected ${id}`);
   }
 });

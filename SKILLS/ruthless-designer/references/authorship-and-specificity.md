@@ -21,14 +21,14 @@ Do not “fix” this by auto-selecting monochrome brutalism, beige luxury, acid
 
 For each major decision, complete:
 
-~~~text
+```text
 decision:
 caused by: product | data | workflow | audience | material | place | proof | interaction
 visible consequence:
 what a competitor could not reuse:
 state where it earns its cost:
 kill condition:
-~~~
+```
 
 If the cause is only a style adjective, the decision is costume. If a competitor can transplant the whole surface by replacing nouns, the composition is not authored yet.
 
@@ -136,7 +136,7 @@ Fail when the defense is a list of fonts, colors, shadows, gradients, effects, o
 
 Do not say “make it less generic.” Say:
 
-~~~text
+```text
 generic structure:
 why it could belong to anyone:
 real product cause:
@@ -145,4 +145,4 @@ content/assets required:
 signature behavior:
 states that must survive:
 proof target:
-~~~
+```

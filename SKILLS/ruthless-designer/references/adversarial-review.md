@@ -57,16 +57,16 @@ When a direction hides decision information, changes interruption/recovery, or a
 
 Before accepting the result, inspect it without the direction card. Try to find a stronger objection than the one made against the original:
 
-| Challenge | Reject the replacement when |
-|---|---|
-| Priority | The same wrong object dominates under a new palette |
-| Specificity | Swapping logo and nouns preserves every major decision |
-| Information | Removing clutter also removed decision evidence, scope, status, or recovery |
-| Pressure | The main path looks good but realistic content or a costly state breaks it |
-| Familiarity | Novel controls make frequent work harder without a compensating benefit |
-| Craft | Typography, spacing, crop, icons, or state contrast contradict the chosen direction |
-| Honesty | Mock claims, decorative telemetry, or fake assets are presented as product evidence |
-| Proof | Different data, viewport, theme, or loading state explains the apparent improvement |
+| Challenge   | Reject the replacement when                                                         |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Priority    | The same wrong object dominates under a new palette                                 |
+| Specificity | Swapping logo and nouns preserves every major decision                              |
+| Information | Removing clutter also removed decision evidence, scope, status, or recovery         |
+| Pressure    | The main path looks good but realistic content or a costly state breaks it          |
+| Familiarity | Novel controls make frequent work harder without a compensating benefit             |
+| Craft       | Typography, spacing, crop, icons, or state contrast contradict the chosen direction |
+| Honesty     | Mock claims, decorative telemetry, or fake assets are presented as product evidence |
+| Proof       | Different data, viewport, theme, or loading state explains the apparent improvement |
 
 Compare before/after as better, flat, worse, or inconclusive on the changed goals. Name both gain and regression; do not average away a broken task with visual polish. A claim can pass only on its own evidence. See [proof.md](proof.md) for production integrity, task effectiveness, and distinctiveness.
 

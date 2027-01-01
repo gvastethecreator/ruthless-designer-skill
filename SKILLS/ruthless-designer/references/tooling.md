@@ -89,9 +89,9 @@ Writes report.html alongside review.json, README.md. Translates collected eviden
 
 When synchronized Markdown and HTML are requested or required, create report-manifest.json using [reporting.md](reporting.md), then run:
 
-~~~powershell
+```powershell
 node SKILLS/ruthless-designer/scripts/generate-design-report.mjs --manifest output/ruthless-designer/<slug>/report-manifest.json --out output/ruthless-designer/<slug>/report.html --strict-assets
-~~~
+```
 
 Generator:
 

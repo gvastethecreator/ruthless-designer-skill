@@ -16,7 +16,8 @@ if (!fs.existsSync(skillPath)) {
   const text = fs.readFileSync(skillPath, "utf8");
   const skillWords = wordCount(text);
   const skillLines = text.split(/\r?\n/).length;
-  if (skillWords > 1350) errors.push(`SKILL.md is too large for the routing layer: ${skillWords} words (max 1350)`);
+  if (skillWords > 1350)
+    errors.push(`SKILL.md is too large for the routing layer: ${skillWords} words (max 1350)`);
   if (skillLines > 200) errors.push(`SKILL.md is too long: ${skillLines} lines (max 200)`);
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
   if (!match) {
@@ -42,15 +43,33 @@ if (!fs.existsSync(skillPath)) {
     }
   }
 
-  const directSkillLinks = new Set();
-  for (const link of markdownLinks(text)) {
+  if (!/^name: ruthless-designer\r?$/m.test(text)) errors.push("Expected ruthless-designer");
+  if (match && !/^description: ".*critique.*changes nothing.*"\r?$/im.test(match[1])) {
+    errors.push("Description must present a critique that changes nothing.");
+  }
+  for (const [heading, rule] of [
+    ["Try the idea", /imagine the rival/i],
+    ["Test every charge", /argue the defence/i],
+    ["Deliver", /edit nothing unless asked/i],
+    ["When they push back", /withdraw the charge/i],
+  ]) {
+    const sections = text.split(/^## /m).slice(1).filter((section) => section.split(/\r?\n/)[0] === heading);
+    if (sections.length !== 1 || !rule.test(sections[0])) errors.push(`Missing or invalid ${heading} contract`);
+  }
+  if (/[$`]improve-ui\b/.test(text)) errors.push("The guide must not depend on another skill.");
+  if (markdownLinks(text).length) errors.push("The guide must work without local dependencies.");
+  const indexPath = path.join(skillDir, "toolkit.md");
+  if (!fs.existsSync(indexPath)) errors.push("Missing toolkit.md");
+  const index = fs.existsSync(indexPath) ? fs.readFileSync(indexPath, "utf8") : "";
+  const toolkitLinks = new Set();
+  for (const link of markdownLinks(index)) {
     if (!link.endsWith(".md")) continue;
-    directSkillLinks.add(normalizeRelative(link));
+    toolkitLinks.add(normalizeRelative(link));
   }
   for (const file of fs.readdirSync(skillDir)) {
-    if (!file.endsWith(".md") || file === "SKILL.md") continue;
-    if (!directSkillLinks.has(file)) {
-      errors.push(`Top-level reference file is not linked from SKILL.md: ${file}`);
+    if (!file.endsWith(".md") || file === "SKILL.md" || file === "toolkit.md") continue;
+    if (!toolkitLinks.has(file)) {
+      errors.push(`Top-level reference file is not linked from toolkit.md: ${file}`);
     }
   }
 
@@ -64,7 +83,8 @@ if (!fs.existsSync(skillPath)) {
       }
       if (!entry.name.endsWith(".md")) continue;
       const relative = `references/${entry.name}`;
-      if (!directSkillLinks.has(relative)) errors.push(`Reference is not linked directly from SKILL.md: ${relative}`);
+      if (!toolkitLinks.has(relative))
+        errors.push(`Reference is not linked directly from toolkit.md: ${relative}`);
     }
   }
 }
@@ -72,6 +92,9 @@ if (!fs.existsSync(skillPath)) {
 if (fs.existsSync(skillDir)) {
   checkMarkdownLinks(skillDir, errors);
   const markdown = markdownFiles(skillDir);
+  const packageDir = path.basename(path.dirname(skillDir)) === "SKILLS" ? path.dirname(skillDir) : skillDir;
+  const entries = markdownFiles(packageDir).filter((file) => path.basename(file).toLowerCase() === "skill.md");
+  if (entries.length !== 1 || entries[0] !== skillPath) errors.push("Expected exactly one skill entry point.");
   for (const file of markdown) {
     if (path.resolve(file) === path.resolve(skillPath)) continue;
     const words = wordCount(fs.readFileSync(file, "utf8"));
@@ -94,11 +117,16 @@ if (errors.length) {
 console.log(`Skill package is valid: ${path.relative(process.cwd(), skillDir)}`);
 
 function parseFrontmatter(source) {
-  const result = {};
+  const result = Object.create(null);
   for (const line of source.split(/\r?\n/)) {
     const match = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!match) continue;
+    if (!match) {
+      errors.push(`Invalid frontmatter: ${line}`);
+      continue;
+    }
     const [, key, rawValue] = match;
+    if (Object.hasOwn(result, key)) errors.push(`Duplicate frontmatter field: ${key}`);
+    if (key === "description" && rawValue.length > 1026) errors.push("Description exceeds 1024 characters.");
     result[key] = rawValue.replace(/^"|"$/g, "").trim();
   }
   return result;
@@ -112,11 +140,12 @@ function checkAgentMetadata(file, outErrors) {
 
   const text = fs.readFileSync(file, "utf8");
   if (!/^interface:\s*$/m.test(text)) outErrors.push("agents/openai.yaml missing interface block");
-  const fields = {};
+  const fields = Object.create(null);
   for (const line of text.split(/\r?\n/)) {
     const match = line.match(/^\s{2}([a-z_]+):\s*"([^"]*)"\s*$/);
     if (match) fields[match[1]] = match[2];
-    else if (/^\s{2}[a-z_]+:/.test(line)) outErrors.push(`agents/openai.yaml string values must be quoted: ${line.trim()}`);
+    else if (/^\s{2}[a-z_]+:/.test(line))
+      outErrors.push(`agents/openai.yaml string values must be quoted: ${line.trim()}`);
   }
 
   for (const key of ["display_name", "short_description", "default_prompt"]) {
@@ -127,10 +156,15 @@ function checkAgentMetadata(file, outErrors) {
       outErrors.push(`Unexpected agents/openai.yaml interface field: ${key}`);
     }
   }
-  if (fields.short_description && (fields.short_description.length < 25 || fields.short_description.length > 64)) {
-    outErrors.push(`interface.short_description must be 25-64 characters (got ${fields.short_description.length})`);
+  if (
+    fields.short_description &&
+    (fields.short_description.length < 25 || fields.short_description.length > 64)
+  ) {
+    outErrors.push(
+      `interface.short_description must be 25-64 characters (got ${fields.short_description.length})`,
+    );
   }
-  if (fields.default_prompt && !fields.default_prompt.includes("$ruthless-designer")) {
+  if (fields.default_prompt && !/\$ruthless-designer\b/.test(fields.default_prompt)) {
     outErrors.push("interface.default_prompt must mention $ruthless-designer");
   }
 }
@@ -151,7 +185,6 @@ function checkMarkdownLinks(rootDir, outErrors) {
   for (const file of markdownFiles(rootDir)) {
     const text = fs.readFileSync(file, "utf8");
     for (const link of markdownLinks(text)) {
-      if (!link.endsWith(".md")) continue;
       const target = path.resolve(path.dirname(file), link);
       const relLink = path.relative(rootDir, target);
       const from = path.relative(rootDir, file);

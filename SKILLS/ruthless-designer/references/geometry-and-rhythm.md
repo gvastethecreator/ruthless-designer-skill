@@ -16,7 +16,7 @@ Tokens may supply values; the relationship owns the value. One gap everywhere is
 
 For broad work, record a geometry ledger before styling:
 
-~~~text
+```text
 frame and safe area:
 primary alignment anchors:
 secondary anchors:
@@ -27,7 +27,7 @@ scroll owners:
 variable-content reservations:
 intentional breaks:
 proof route + viewport + state:
-~~~
+```
 
 Reuse the existing working record for shared geometry decisions. Create a separate ledger only when requested or required by the project.
 
@@ -52,9 +52,9 @@ No hover or validation border if it changes box size. Reserve geometry, or use o
 
 Use this as a starting hypothesis, then adjust it to the observed grouping:
 
-~~~text
+```text
 within < between < section
-~~~
+```
 
 Different relationships may need a different order; the rendered result decides.
 

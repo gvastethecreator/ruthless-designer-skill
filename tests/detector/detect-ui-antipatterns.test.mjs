@@ -152,7 +152,10 @@ test("skips discovered junctions but permits an explicitly selected link", () =>
     fs.symlinkSync(external, linked, "junction");
     fs.symlinkSync(source, path.join(source, "cycle"), "junction");
 
-    for (const args of [["--json", source], ["--json", "--include-ignored", source]]) {
+    for (const args of [
+      ["--json", source],
+      ["--json", "--include-ignored", source],
+    ]) {
       const result = runDetector(args);
       assert.equal(result.status, 0, result.stderr);
       assert.equal(JSON.parse(result.stdout).files, 1);
@@ -177,7 +180,11 @@ test("can include normally ignored directories explicitly", () =>
 test("fixture paths remain directly scannable", () => {
   const result = runDetector(["--json", path.join(fixtures, "spatial-motion.scss")]);
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(JSON.parse(result.stdout).findings.some((finding) => finding.id === "missing-reduced-motion-guard"));
+  assert.ok(
+    JSON.parse(result.stdout).findings.some(
+      (finding) => finding.id === "missing-reduced-motion-guard",
+    ),
+  );
 });
 
 test("does not demand reduced-motion handling for color-only transitions", () => {
@@ -202,7 +209,10 @@ test("--changed-only scans staged, unstaged, and untracked files", (context) => 
     fs.writeFileSync(path.join(directory, "tracked.tsx"), "export const tracked = true;\n");
     fs.writeFileSync(path.join(directory, "staged.tsx"), "export const staged = true;\n");
     fs.mkdirSync(path.join(directory, "apps", "web"), { recursive: true });
-    fs.writeFileSync(path.join(directory, "apps", "web", "nested.tsx"), "export const nested = true;\n");
+    fs.writeFileSync(
+      path.join(directory, "apps", "web", "nested.tsx"),
+      "export const nested = true;\n",
+    );
     fs.writeFileSync(path.join(directory, ".gitignore"), "ignored.tsx\n");
     assert.equal(runGit(directory, ["add", "."]).status, 0);
     assert.equal(runGit(directory, ["commit", "--quiet", "-m", "baseline"]).status, 0);
@@ -211,7 +221,10 @@ test("--changed-only scans staged, unstaged, and untracked files", (context) => 
     fs.writeFileSync(path.join(directory, "staged.tsx"), '<img src="/staged.png">\n');
     assert.equal(runGit(directory, ["add", "staged.tsx"]).status, 0);
     fs.writeFileSync(path.join(directory, "untracked.tsx"), '<img src="/untracked.png">\n');
-    fs.writeFileSync(path.join(directory, "apps", "web", "nested.tsx"), '<img src="/nested.png">\n');
+    fs.writeFileSync(
+      path.join(directory, "apps", "web", "nested.tsx"),
+      '<img src="/nested.png">\n',
+    );
     fs.writeFileSync(path.join(directory, "ignored.tsx"), '<img src="/ignored.png">\n');
 
     const result = runDetector(["--json", "--changed-only"], { cwd: directory });
@@ -226,12 +239,16 @@ test("--changed-only scans staged, unstaged, and untracked files", (context) => 
       ["apps/web/nested.tsx", "staged.tsx", "tracked.tsx", "untracked.tsx"],
     );
 
-    const nestedResult = runDetector(["--json", "--changed-only"], { cwd: path.join(directory, "apps", "web") });
+    const nestedResult = runDetector(["--json", "--changed-only"], {
+      cwd: path.join(directory, "apps", "web"),
+    });
     assert.equal(nestedResult.status, 0, nestedResult.stderr);
     const nestedPayload = JSON.parse(nestedResult.stdout);
     assert.equal(nestedPayload.files, 1);
     assert.deepEqual(
-      nestedPayload.findings.filter((finding) => finding.id === "missing-img-alt").map((finding) => finding.file),
+      nestedPayload.findings
+        .filter((finding) => finding.id === "missing-img-alt")
+        .map((finding) => finding.file),
       ["apps/web/nested.tsx"],
     );
   });
@@ -267,7 +284,7 @@ test("context-dependent motion heuristics do not escalate themselves to P1", () 
     fs.writeFileSync(
       component,
       ".panel { transition: width 180ms ease-in; transform: scale(0); }\n",
-);
+    );
 
     const result = runDetector(["--json", component]);
     assert.equal(result.status, 0, result.stderr);
@@ -283,7 +300,10 @@ test("context-dependent motion heuristics do not escalate themselves to P1", () 
 test("Framer Motion shorthand remains a low-severity profiling lead, not a categorical prescription", () =>
   withTempDir((directory) => {
     const component = path.join(directory, "motion-card.tsx");
-    fs.writeFileSync(component, "export const Card = () => <motion.div animate={{ x: 24, scale: 1.05 }} />;\n");
+    fs.writeFileSync(
+      component,
+      "export const Card = () => <motion.div animate={{ x: 24, scale: 1.05 }} />;\n",
+    );
 
     const scan = runDetector(["--json", component]);
     assert.equal(scan.status, 0, scan.stderr);
@@ -315,7 +335,7 @@ test("scroll regions and hand-drawn interactive SVGs produce contextual finish l
     );
     fs.writeFileSync(
       treated,
-      '.panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }\n.panel::-webkit-scrollbar { width: 8px; }\n',
+      ".panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }\n.panel::-webkit-scrollbar { width: 8px; }\n",
     );
     fs.writeFileSync(gutterOnly, ".panel { overflow-y: auto; scrollbar-gutter: stable; }\n");
 
@@ -328,8 +348,18 @@ test("scroll regions and hand-drawn interactive SVGs produce contextual finish l
     const unfinishedFindings = JSON.parse(unfinishedResult.stdout).findings;
     assert.ok(unfinishedFindings.some((finding) => finding.id === "native-scrollbar-risk"));
     assert.ok(unfinishedFindings.some((finding) => finding.id === "improvised-inline-svg-icon"));
-    assert.equal(JSON.parse(treatedResult.stdout).findings.some((finding) => finding.id === "native-scrollbar-risk"), false);
-    assert.equal(JSON.parse(gutterOnlyResult.stdout).findings.some((finding) => finding.id === "native-scrollbar-risk"), true);
+    assert.equal(
+      JSON.parse(treatedResult.stdout).findings.some(
+        (finding) => finding.id === "native-scrollbar-risk",
+      ),
+      false,
+    );
+    assert.equal(
+      JSON.parse(gutterOnlyResult.stdout).findings.some(
+        (finding) => finding.id === "native-scrollbar-risk",
+      ),
+      true,
+    );
   }));
 
 test("finding paths and fingerprints stay stable across working directories", () =>
@@ -348,8 +378,12 @@ test("finding paths and fingerprints stay stable across working directories", ()
     assert.equal(fromRoot.status, 0, fromRoot.stderr);
     assert.equal(fromNested.status, 0, fromNested.stderr);
 
-    const rootFinding = JSON.parse(fromRoot.stdout).findings.find((finding) => finding.id === "interactive-div");
-    const nestedFinding = JSON.parse(fromNested.stdout).findings.find((finding) => finding.id === "interactive-div");
+    const rootFinding = JSON.parse(fromRoot.stdout).findings.find(
+      (finding) => finding.id === "interactive-div",
+    );
+    const nestedFinding = JSON.parse(fromNested.stdout).findings.find(
+      (finding) => finding.id === "interactive-div",
+    );
     assert.ok(rootFinding);
     assert.ok(nestedFinding);
     assert.equal(rootFinding.file, "src/bad.tsx");
@@ -371,8 +405,12 @@ test("legacy provider flags are accepted as deprecated no-ops", () =>
     assert.equal(flagged.status, 0, flagged.stderr);
     assert.match(flagged.stderr, /deprecated/i);
     assert.deepEqual(
-      JSON.parse(flagged.stdout).findings.map((finding) => finding.id).sort(),
-      JSON.parse(plain.stdout).findings.map((finding) => finding.id).sort(),
+      JSON.parse(flagged.stdout)
+        .findings.map((finding) => finding.id)
+        .sort(),
+      JSON.parse(plain.stdout)
+        .findings.map((finding) => finding.id)
+        .sort(),
     );
     assert.ok(JSON.parse(flagged.stdout).findings.every((finding) => !("provider" in finding)));
   }));
