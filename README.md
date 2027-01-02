@@ -22,8 +22,9 @@
 Hand it a page, an app, a screen, an image or interface code. It answers like the art director who has to sign the work.
 
 - **The idea goes first.** It imagines a rival built on a different idea and says what people lose by getting this one. If no rival wins, the idea stands.
+- **The look weighs as much as the use.** It judges colour, layout, surface, type and pictures before it touches a button.
 - **Every charge is tested.** It argues the defence, searches before calling anything missing and measures before giving a number.
-- **The answer is short.** One verdict, then at most five charges, worst first. Each says what is there, what it costs and what should have been there.
+- **The answer is short.** One verdict, then at most five charges, worst first, in under four hundred words. Each says what is there, what it costs and what to draw instead. Ask about a charge to get the rest of its evidence.
 - **It holds its ground.** A fact it missed withdraws a charge. Insistence does not.
 
 The [guide](SKILLS/ruthless-designer/SKILL.md) works on its own. Reports default to plain text. The [optional toolkit](SKILLS/ruthless-designer/toolkit.md) documents the repository's extra checks and report formats.

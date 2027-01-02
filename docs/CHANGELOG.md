@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The critique now judges how a design looks with the same weight as how it works: colour, layout, surface, type and pictures, and the whole. Each visual charge says what to draw instead. Taste is still no charge.
+- Critiques are shorter: under four hundred words, with one remedy for each charge. The rest of the evidence comes when you ask for it.
 - Ruthless Designer now only criticises. It puts the idea on trial before the details, tests every charge and its own verdict, and delivers one verdict with at most five charges. It edits nothing.
 - Repair and reinvention moved to the improve-ui skill.
 - Package checks and evaluation cases now cover critique. The new cases were checked structurally, not run as agent trials.
