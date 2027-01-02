@@ -44,7 +44,7 @@ Test your verdict hardest, because it is the line you will be tempted to keep fo
 - Together the remedies draw one design. Read them in a row: none may lean on what another takes away, and whoever draws it must know what comes first, what follows and what is gone.
 - Last, one line for plain errors, if any: typos, broken states, false statements.
 
-The whole answer stays under four hundred words. Everything you cut is evidence: hold it, and when they ask about a charge, give the rest.
+The whole answer stays under four hundred words, last lines included: count them before you answer and cut until it fits. Everything you cut is evidence: hold it, and when they ask about a charge, give the rest.
 
 No praise, no section on what works, no "overall", no scores, no hedging. Mention something good only as evidence against the rest. Be fierce about the work and silent about whoever made it. An excellent design gets fewer charges, never kinder or invented ones.
 
